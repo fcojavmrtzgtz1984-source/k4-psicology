@@ -479,6 +479,18 @@ code {
 }
 
 @media (max-width: 600px) {
+  .demo-ribbon {
+    height: auto;
+    min-height: 34px;
+    padding: 5px 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+    white-space: normal;
+    text-align: center;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+  }
+  .demo-ribbon__switch { margin-left: 0; }
   .demo-ribbon__full { display: none; }
   .demo-ribbon__short { display: inline; }
   .topbar .status-pill span:last-child { display: none; }
