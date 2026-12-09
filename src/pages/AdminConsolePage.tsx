@@ -4,8 +4,10 @@ import {
   Copy,
   HardDrive,
   Laptop,
+  Lock,
   Shield,
   ShieldAlert,
+  ShieldCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -29,6 +31,7 @@ import {
   listUsers,
   saveSecuritySettings,
 } from '../infrastructure/storage/secureDb';
+import { Avatar } from '../components/ui';
 
 interface AdminConsolePageProps {
   session: UnlockedSession;
@@ -49,7 +52,6 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
   const [encryptedPatientCount, setEncryptedPatientCount] = useState(0);
   const [storageUsageMb, setStorageUsageMb] = useState<string>('N/D');
 
-  // Registro de nuevo doctor
   const [docModal, setDocModal] = useState(false);
   const [docForm, setDocForm] = useState({
     username: '',
@@ -180,91 +182,113 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <span className="eyebrow">Consola técnica del sistema · Sin acceso clínico</span>
-          <h1 className="page-header__title">Administración y Seguridad</h1>
-          <p className="page-lead" style={{ marginTop: '4px' }}>
-            Esta cuenta gestiona doctores, dispositivos, parámetros y auditoría técnica. No posee claves criptográficas para leer expedientes, nombres de pacientes ni notas clínicas.
-          </p>
+      {/* Consola técnica diferenciada del entorno clínico */}
+      <section className="admin-hero">
+        <span className="eyebrow">Consola técnica del sistema · Sin acceso clínico</span>
+        <h1>Administración y Seguridad</h1>
+        <p>
+          Gestiona cuentas profesionales, autorización de dispositivos, políticas de bloqueo y auditoría técnica. Esta cuenta no posee claves criptográficas para descifrar expedientes ni nombres de pacientes.
+        </p>
+        <div className="shield-chip">
+          <ShieldCheck size={15} />
+          <span>Separación criptográfica activa · Cero acceso a bóvedas clínicas</span>
         </div>
-      </div>
+      </section>
 
       <div className="pill-tabs">
         <button type="button" className={`pill-tab ${tab === 'overview' ? 'pill-tab--active' : ''}`} onClick={() => setTab('overview')}>
           Estado técnico
         </button>
         <button type="button" className={`pill-tab ${tab === 'doctors' ? 'pill-tab--active' : ''}`} onClick={() => setTab('doctors')}>
-          Doctores ({doctors.length})
+          Doctores <span className="pill-tab__count">{doctors.length}</span>
         </button>
         <button type="button" className={`pill-tab ${tab === 'devices' ? 'pill-tab--active' : ''}`} onClick={() => setTab('devices')}>
-          Dispositivos ({devices.length})
+          Dispositivos <span className="pill-tab__count">{devices.length}</span>
         </button>
         <button type="button" className={`pill-tab ${tab === 'security' ? 'pill-tab--active' : ''}`} onClick={() => setTab('security')}>
           Parámetros de seguridad
         </button>
         <button type="button" className={`pill-tab ${tab === 'audit' ? 'pill-tab--active' : ''}`} onClick={() => setTab('audit')}>
-          Auditoría ({logs.length})
+          Auditoría <span className="pill-tab__count">{logs.length}</span>
         </button>
       </div>
 
       {tab === 'overview' && (
-        <div className="grid-3">
-          <div className="card card--lavender-accent">
-            <span className="eyebrow">Cuentas profesionales</span>
-            <h2 className="font-serif" style={{ fontSize: '2rem', marginTop: '4px' }}>{doctors.length}</h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              {doctors.filter((d) => d.isActive).length} activo(s) con claves RSA-OAEP y ECDSA P-256.
-            </p>
+        <div className="kpi-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+          <div className="kpi">
+            <div className="kpi__head">
+              <span className="eyebrow">Cuentas profesionales</span>
+              <span className="kpi__icon"><Users size={15} /></span>
+            </div>
+            <div className="kpi__value">{doctors.length}</div>
+            <div className="kpi__label">
+              {doctors.filter((d) => d.isActive).length} activo(s) con RSA-OAEP & ECDSA P-256
+            </div>
           </div>
-          <div className="card card--rose-accent">
-            <span className="eyebrow">Bóvedas cifradas</span>
-            <h2 className="font-serif" style={{ fontSize: '2rem', marginTop: '4px' }}>{encryptedPatientCount}</h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Expedientes AES-256-GCM ilegibles para el administrador. Uso local: {storageUsageMb}.
-            </p>
+
+          <div className="kpi">
+            <div className="kpi__head">
+              <span className="eyebrow">Bóvedas cifradas</span>
+              <span className="kpi__icon"><Lock size={15} /></span>
+            </div>
+            <div className="kpi__value">{encryptedPatientCount}</div>
+            <div className="kpi__label">
+              AES-256-GCM ilegibles para administración
+            </div>
           </div>
-          <div className="card card--plum-accent">
-            <span className="eyebrow">Dispositivos autorizados</span>
-            <h2 className="font-serif" style={{ fontSize: '2rem', marginTop: '4px' }}>
-              {devices.filter((d) => d.authorized).length} / {devices.length}
-            </h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Control de acceso por dispositivo activo.
-            </p>
+
+          <div className="kpi">
+            <div className="kpi__head">
+              <span className="eyebrow">Dispositivos</span>
+              <span className="kpi__icon"><Laptop size={15} /></span>
+            </div>
+            <div className="kpi__value">{devices.filter((d) => d.authorized).length}/{devices.length}</div>
+            <div className="kpi__label">Autorizados en este entorno</div>
+          </div>
+
+          <div className="kpi">
+            <div className="kpi__head">
+              <span className="eyebrow">Almacenamiento</span>
+              <span className="kpi__icon"><HardDrive size={15} /></span>
+            </div>
+            <div className="kpi__value" style={{ fontSize: '1.6rem' }}>{storageUsageMb}</div>
+            <div className="kpi__label">Uso local en IndexedDB</div>
           </div>
         </div>
       )}
 
       {tab === 'doctors' && (
         <div style={{ display: 'grid', gap: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>Cuentas de doctores</h2>
+          <div className="section-head">
+            <h2 className="section-title">Cuentas de doctores</h2>
             <button type="button" className="btn btn--primary" onClick={() => { setNewRecoveryCode(null); setDocModal(true); }}>
               <UserPlus size={15} /> Registrar doctor
             </button>
           </div>
           <div className="grid-2">
             {doctors.map((d) => (
-              <div key={d.id} className="card card--elevated" style={{ display: 'grid', gap: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <span className="eyebrow">@{d.username}</span>
-                    <h3 className="font-serif" style={{ fontSize: '1.25rem' }}>{d.displayName}</h3>
+              <div key={d.id} className="card card--elevated" style={{ display: 'grid', gap: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                    <Avatar name={d.displayName} muted={!d.isActive} />
+                    <div style={{ minWidth: 0 }}>
+                      <span className="eyebrow">@{d.username}</span>
+                      <h3 className="font-serif" style={{ fontSize: '1.2rem' }}>{d.displayName}</h3>
+                    </div>
                   </div>
-                  <span className={`badge ${d.isActive ? 'badge--plum' : 'badge--rose'}`}>
+                  <span className={`badge ${d.isActive ? 'badge--success' : 'badge--danger'}`}>
                     {d.isActive ? 'Activo' : 'Desactivado'}
                   </span>
                 </div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                  Cédula: {d.doctorProfile?.professionalLicense} · {d.doctorProfile?.specialty}
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  Cédula: <strong>{d.doctorProfile?.professionalLicense}</strong> · {d.doctorProfile?.specialty}
                 </p>
-                <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                  Claves v{d.doctorProfile?.keys.keyVersion} · Rotación: {new Date(d.doctorProfile?.keys.rotatedAt || d.updatedAt).toLocaleDateString('es-MX')}
-                </p>
-                <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)' }}>
+                  <span className="text-xs muted">
+                    Claves v{d.doctorProfile?.keys.keyVersion} · {new Date(d.doctorProfile?.keys.rotatedAt || d.updatedAt).toLocaleDateString('es-MX')}
+                  </span>
                   <button type="button" className="btn btn--secondary btn--sm" onClick={() => handleToggleDoctorActive(d)}>
-                    <Users size={14} /> {d.isActive ? 'Desactivar cuenta' : 'Reactivar cuenta'}
+                    {d.isActive ? 'Desactivar' : 'Reactivar'}
                   </button>
                 </div>
               </div>
@@ -274,37 +298,52 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
       )}
 
       {tab === 'devices' && (
-        <div style={{ display: 'grid', gap: '12px' }}>
-          {devices.map((dev) => (
-            <div key={dev.deviceId} className="card card--elevated" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Laptop size={16} />
-                  <strong>{dev.label}</strong>
-                  <span className={`badge ${dev.authorized ? 'badge--lavender' : 'badge--rose'}`}>
-                    {dev.authorized ? 'Autorizado' : 'Revocado / Pendiente'}
-                  </span>
-                  {dev.deviceId === session.deviceId && <span className="badge badge--plum">Este dispositivo</span>}
-                </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  ID: {dev.deviceId} · Último acceso: {new Date(dev.lastSeenAt).toLocaleString('es-MX')}
-                </div>
-              </div>
-              <button
-                type="button"
-                className={`btn btn--sm ${dev.authorized ? 'btn--danger' : 'btn--primary'}`}
-                onClick={() => handleToggleDevice(dev)}
-              >
-                {dev.authorized ? 'Revocar dispositivo' : 'Autorizar dispositivo'}
-              </button>
-            </div>
-          ))}
+        <div className="card">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Dispositivo</th>
+                <th>Identificador</th>
+                <th>Último acceso</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {devices.map((dev) => (
+                <tr key={dev.deviceId}>
+                  <td data-label="Dispositivo">
+                    <strong>{dev.label}</strong>
+                    {dev.deviceId === session.deviceId && (
+                      <span className="badge badge--plum" style={{ marginLeft: '8px' }}>Actual</span>
+                    )}
+                  </td>
+                  <td data-label="ID" className="mono">{dev.deviceId}</td>
+                  <td data-label="Último acceso">{new Date(dev.lastSeenAt).toLocaleString('es-MX')}</td>
+                  <td data-label="Estado">
+                    <span className={`badge ${dev.authorized ? 'badge--success' : 'badge--danger'}`}>
+                      {dev.authorized ? 'Autorizado' : 'Revocado'}
+                    </span>
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <button
+                      type="button"
+                      className={`btn btn--sm ${dev.authorized ? 'btn--danger' : 'btn--primary'}`}
+                      onClick={() => handleToggleDevice(dev)}
+                    >
+                      {dev.authorized ? 'Revocar' : 'Autorizar'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
       {tab === 'security' && settings && (
-        <form onSubmit={handleSaveSettings} className="card card--lavender-accent" style={{ maxWidth: '560px', display: 'grid', gap: '14px' }}>
-          <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>Parámetros de seguridad local</h2>
+        <form onSubmit={handleSaveSettings} className="card card--lavender-accent" style={{ maxWidth: '580px', display: 'grid', gap: '16px' }}>
+          <h2 className="section-title">Parámetros de seguridad local</h2>
           <div>
             <label className="field-label">Bloqueo automático por inactividad (minutos)</label>
             <input
@@ -316,27 +355,29 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
               onChange={(e) => setSettings({ ...settings, inactivityTimeoutMinutes: Number(e.target.value) })}
             />
           </div>
-          <div>
-            <label className="field-label">Intentos fallidos antes de bloqueo temporal</label>
-            <input
-              type="number"
-              min={3}
-              max={10}
-              className="input"
-              value={settings.maxFailedLoginAttempts}
-              onChange={(e) => setSettings({ ...settings, maxFailedLoginAttempts: Number(e.target.value) })}
-            />
-          </div>
-          <div>
-            <label className="field-label">Duración del bloqueo temporal (segundos)</label>
-            <input
-              type="number"
-              min={15}
-              max={600}
-              className="input"
-              value={settings.lockoutDurationSeconds}
-              onChange={(e) => setSettings({ ...settings, lockoutDurationSeconds: Number(e.target.value) })}
-            />
+          <div className="form-grid">
+            <div>
+              <label className="field-label">Intentos fallidos máximos</label>
+              <input
+                type="number"
+                min={3}
+                max={10}
+                className="input"
+                value={settings.maxFailedLoginAttempts}
+                onChange={(e) => setSettings({ ...settings, maxFailedLoginAttempts: Number(e.target.value) })}
+              />
+            </div>
+            <div>
+              <label className="field-label">Duración de bloqueo (seg.)</label>
+              <input
+                type="number"
+                min={15}
+                max={600}
+                className="input"
+                value={settings.lockoutDurationSeconds}
+                onChange={(e) => setSettings({ ...settings, lockoutDurationSeconds: Number(e.target.value) })}
+              />
+            </div>
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem' }}>
             <input
@@ -346,45 +387,46 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
             />
             Exigir autorización previa para dispositivos nuevos
           </label>
-          <button type="submit" className="btn btn--primary">
-            <Shield size={15} /> Guardar parámetros
-          </button>
+          <div>
+            <button type="submit" className="btn btn--primary">
+              <Shield size={15} /> Guardar parámetros
+            </button>
+          </div>
         </form>
       )}
 
       {tab === 'audit' && (
-        <div className="card" style={{ display: 'grid', gap: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+        <div className="card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <ShieldAlert size={16} style={{ color: 'var(--accent-primary)' }} />
             <span className="eyebrow">Registro técnico de auditoría (sin contenido clínico)</span>
           </div>
-          {logs.map((l) => (
-            <div
-              key={l.id}
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: '12px',
-                padding: '8px 0',
-                borderBottom: '1px solid var(--border-subtle)',
-                fontSize: '0.84rem',
-                flexWrap: 'wrap',
-              }}
-            >
-              <div>
-                <span className="badge" style={{ marginRight: '8px' }}>{l.action}</span>
-                <strong>{l.actorUsername}</strong> ({l.actorRole})
-                {l.targetRef ? ` · Ref: ${l.targetRef}` : ''}
-                {l.detail ? ` · ${l.detail}` : ''}
-              </div>
-              <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-                <span className={`badge ${l.outcome === 'ok' ? 'badge--lavender' : 'badge--rose'}`} style={{ marginRight: '8px' }}>
-                  {l.outcome}
-                </span>
-                {new Date(l.timestamp).toLocaleString('es-MX')}
-              </div>
-            </div>
-          ))}
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Evento</th>
+                <th>Actor</th>
+                <th>Referencia</th>
+                <th>Resultado</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              {logs.map((l) => (
+                <tr key={l.id}>
+                  <td data-label="Evento"><span className="badge">{l.action}</span></td>
+                  <td data-label="Actor"><strong>{l.actorUsername}</strong> <span className="muted">({l.actorRole})</span></td>
+                  <td data-label="Ref" className="mono">{l.targetRef || l.detail || '—'}</td>
+                  <td data-label="Resultado">
+                    <span className={`badge ${l.outcome === 'ok' ? 'badge--success' : 'badge--danger'}`}>
+                      {l.outcome}
+                    </span>
+                  </td>
+                  <td data-label="Fecha" className="muted">{new Date(l.timestamp).toLocaleString('es-MX')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
@@ -394,10 +436,14 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
             {!newRecoveryCode ? (
               <>
-                <span className="eyebrow">Nueva cuenta profesional</span>
-                <h2 className="font-serif" style={{ fontSize: '1.45rem', marginBottom: '14px' }}>
-                  Registrar doctor con claves propias
-                </h2>
+                <div className="modal-head">
+                  <div>
+                    <span className="eyebrow">Nueva cuenta profesional</span>
+                    <h2 className="font-serif" style={{ fontSize: '1.45rem' }}>
+                      Registrar doctor con claves propias
+                    </h2>
+                  </div>
+                </div>
                 <form onSubmit={handleRegisterDoctor} style={{ display: 'grid', gap: '12px' }}>
                   <div className="form-grid">
                     <div>
@@ -421,7 +467,7 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
                     <label className="field-label">Contraseña inicial (mín. 8 caracteres) *</label>
                     <input required type="password" className="input" value={docForm.password} onChange={(e) => setDocForm({ ...docForm, password: e.target.value })} />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                  <div className="modal-foot">
                     <button type="button" className="btn btn--ghost" onClick={() => setDocModal(false)}>Cancelar</button>
                     <button type="submit" className="btn btn--primary">Crear cuenta y generar claves</button>
                   </div>
@@ -430,16 +476,16 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
             ) : (
               <div style={{ display: 'grid', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <CheckCircle2 size={18} style={{ color: 'var(--accent-primary)' }} />
+                  <CheckCircle2 size={18} style={{ color: 'var(--success)' }} />
                   <h2 className="font-serif" style={{ fontSize: '1.4rem' }}>Código de recuperación del doctor</h2>
                 </div>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                  Entrega este código al doctor y recomienda que cambie su contraseña al iniciar sesión. El sistema no guarda copias legibles.
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  Entrega este código al doctor y recomienda cambiar su contraseña al iniciar sesión.
                 </p>
-                <div className="card" style={{ background: 'var(--bg-surface-subtle)', fontFamily: 'monospace', wordBreak: 'break-all' }}>
+                <div className="surface-sunken" style={{ fontFamily: 'var(--font-mono)', wordBreak: 'break-all' }}>
                   {newRecoveryCode}
                 </div>
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <div className="modal-foot">
                   <button type="button" className="btn btn--secondary" onClick={() => navigator.clipboard?.writeText(newRecoveryCode)}>
                     <Copy size={14} /> Copiar
                   </button>
@@ -452,10 +498,6 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
           </div>
         </div>
       )}
-
-      <div style={{ marginTop: '18px', fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-        <HardDrive size={14} /> Separación de privilegios activa: el administrador no posee claves de descifrado clínico.
-      </div>
     </div>
   );
 };

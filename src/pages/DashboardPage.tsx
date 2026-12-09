@@ -20,6 +20,7 @@ import {
 import { THERAPEUTIC_TOOLS } from '../domain/toolsCatalog';
 import { NavRoute } from '../components/LayoutShell';
 import { BrandAssetSlot } from '../components/BrandAssetSlot';
+import { Avatar, EmptyState } from '../components/ui';
 
 interface DashboardPageProps {
   patients: Patient[];
@@ -62,6 +63,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   );
 
   const recentPatients = useMemo(() => activePatients.slice(0, 4), [activePatients]);
+
+  // Visualización útil: sesiones por mes (últimos 6 meses reales en datos)
+  const monthlyBars = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of sessions) {
+      const ym = s.date.slice(0, 7);
+      counts.set(ym, (counts.get(ym) || 0) + 1);
+    }
+    const entries = Array.from(counts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .slice(-6);
+    if (entries.length === 0) {
+      return [{ label: 'Hoy', value: 0, current: true }];
+    }
+    const max = Math.max(1, ...entries.map((e) => e[1]));
+    return entries.map(([ym, value], i) => ({
+      label: ym.slice(5),
+      value,
+      heightPct: Math.max(14, Math.round((value / max) * 100)),
+      current: i === entries.length - 1,
+    }));
+  }, [sessions]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -172,26 +195,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     {
       index: '07',
       eyebrow: 'Archivo local',
-      title: 'Documentos PDF y Word',
-      footer: 'Vista previa integrada offline',
+      title: 'Documentos PDF, Word y Firmas',
+      footer: 'Integridad ECDSA & SHA-256',
       accent: 'var(--k4-lilac)',
       description:
-        'Adjunta informes clínicos, PDFs de conservación y documentos Word editables asociados a expedientes o sesiones.',
+        'Adjunta informes clínicos, PDFs de conservación y emite recetas o documentos firmados criptográficamente.',
       decisionTitle: 'CONSERVACIÓN SEGURA',
-      decisionText: 'Todos los archivos permanecen en IndexedDB dentro de tu dispositivo.',
+      decisionText: 'Todos los archivos permanecen cifrados en IndexedDB dentro de tu dispositivo.',
       ctaLabel: 'Ir a Expedientes',
       action: () => onNavigate('patients'),
     },
     {
       index: '08',
       eyebrow: 'Portabilidad y resguardo',
-      title: 'Respaldos y transferencia',
+      title: 'Respaldos cifrados',
       footer: 'Exportación .ZIP local',
       accent: 'var(--k4-plum)',
       description:
-        'Genera paquetes de respaldo completos o por paciente con todos sus documentos para migrar entre computadora, tablet y Pixel.',
+        'Genera paquetes de respaldo cifrados completos o por paciente para migrar entre computadora, tablet y Pixel.',
       decisionTitle: 'RESGUARDO LOCAL',
-      decisionText: 'Descarga un respaldo completo o restaura uno previo cuando cambies de dispositivo.',
+      decisionText: 'Descarga un respaldo cifrado o restaura uno previo con verificación SHA-256.',
       ctaLabel: 'Gestionar Respaldos',
       action: () => onNavigate('backup'),
     },
@@ -201,159 +224,142 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   return (
     <div className="dashboard">
-      {/* Encabezado editorial con dashboard-hero-banner y texto HTML independiente */}
-      <section
-        className="card"
-        style={{
-          position: 'relative',
-          overflow: 'hidden',
-          background: '#F9F8F3',
-          color: '#29272D',
-          marginBottom: '20px',
-          padding: '26px 28px',
-          border: '1px solid rgba(41, 39, 45, 0.12)',
-        }}
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
-            gap: '20px',
-            alignItems: 'center',
-          }}
-          className="dashboard-hero-grid"
-        >
-          <div style={{ position: 'relative', zIndex: 2 }}>
-            <span className="eyebrow" style={{ color: '#51405F' }}>
-              Centro de trabajo clínico · Uso local
-            </span>
-            <h1 className="page-header__title" style={{ color: '#29272D', marginTop: '4px' }}>
-              Estructura clínica, conocimiento y seguimiento en un solo lugar.
-            </h1>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '16px' }}>
-              <button type="button" className="btn btn--primary" onClick={onNewPatient}>
-                <Plus size={16} /> Nuevo paciente
-              </button>
-              <button
-                type="button"
-                className="btn btn--secondary"
-                style={{ background: '#FAF7F2', color: '#29272D', borderColor: 'rgba(41,39,45,0.18)' }}
-                onClick={() => onNavigate('tools')}
-              >
-                <Wrench size={16} /> Herramienta TCC
-              </button>
-            </div>
-          </div>
+      {/* Cabecera de bienvenida */}
+      <div className="welcome">
+        <div>
+          <span className="eyebrow">Clinical Intelligence · Human Experience</span>
+          <h1 className="page-header__title">Centro de trabajo clínico</h1>
+        </div>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn--secondary" onClick={() => onNavigate('tools')}>
+            <Wrench size={15} /> Herramienta TCC
+          </button>
+          <button type="button" className="btn btn--primary" onClick={onNewPatient}>
+            <Plus size={15} /> Nuevo paciente
+          </button>
+        </div>
+      </div>
 
-          <div
-            style={{
-              height: '220px',
-              borderRadius: 'var(--radius-md)',
-              overflow: 'hidden',
-              boxShadow: '0 8px 24px rgba(41, 39, 45, 0.08)',
-              border: '1px solid rgba(81, 64, 95, 0.12)',
-              background: '#F9F8F3',
-            }}
-          >
-            <BrandAssetSlot
-              assetKey="dashboardHeroBanner"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center center',
-                display: 'block',
-              }}
+      {/* Hero Editorial con Video + Buscador integrado */}
+      <section className="hero" aria-label="Bienvenida y búsqueda rápida">
+        <div className="hero__media">
+          <BrandAssetSlot assetKey="dashboardHeroBanner" />
+        </div>
+        <div className="hero__veil" aria-hidden="true" />
+        <div className="hero__content">
+          <span className="eyebrow">Bóveda clínica local · AES-256-GCM</span>
+          <h2 className="hero__title">
+            Estructura clínica, conocimiento y seguimiento en un solo lugar.
+          </h2>
+          <div className="hero__search">
+            <Search size={17} style={{ color: '#51405F', flexShrink: 0 }} />
+            <input
+              type="search"
+              placeholder="Buscar paciente, código, biblioteca o herramienta TCC..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchQuery ? (
+              <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSearchQuery('')}>
+                Limpiar
+              </button>
+            ) : (
+              <span className="kbd">/</span>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Buscador principal */}
-      <div className="card" style={{ marginBottom: '20px', padding: '14px 18px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Search size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-          <input
-            type="search"
-            className="input"
-            style={{ border: 'none', background: 'transparent', padding: '4px 0', boxShadow: 'none' }}
-            placeholder="Buscar paciente por nombre, código o etiqueta, recurso de biblioteca o herramienta TCC..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() => setSearchQuery('')}
-            >
-              Limpiar
-            </button>
+      {/* Resultados de búsqueda rápida */}
+      {searchResults && (
+        <div className="search-results">
+          {searchResults.patients.length === 0 &&
+          searchResults.library.length === 0 &&
+          searchResults.tools.length === 0 ? (
+            <p className="text-sm muted">No se encontraron coincidencias para "{searchQuery}".</p>
+          ) : (
+            <div className="grid-3">
+              {searchResults.patients.map((p) => (
+                <button key={p.id} type="button" className="result-row" onClick={() => onOpenPatient(p.id)}>
+                  <Avatar name={p.fullName} size="sm" />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="list-row__title">{p.fullName}</div>
+                    <div className="list-row__meta">Paciente · {p.code}</div>
+                  </div>
+                </button>
+              ))}
+              {searchResults.library.map((r) => (
+                <button key={r.id} type="button" className="result-row" onClick={() => onNavigate('library')}>
+                  <span className="kpi__icon"><BookOpen size={14} /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="list-row__title">{r.title}</div>
+                    <div className="list-row__meta">Biblioteca · {r.category}</div>
+                  </div>
+                </button>
+              ))}
+              {searchResults.tools.map((t) => (
+                <button key={t.key} type="button" className="result-row" onClick={() => onNavigate('tools')}>
+                  <span className="kpi__icon"><Wrench size={14} /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="list-row__title">{t.name}</div>
+                    <div className="list-row__meta">{t.approach}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
           )}
         </div>
+      )}
 
-        {searchResults && (
-          <div
-            style={{
-              marginTop: '14px',
-              paddingTop: '14px',
-              borderTop: '1px solid var(--border-subtle)',
-              display: 'grid',
-              gap: '12px',
-            }}
-          >
-            {searchResults.patients.length === 0 &&
-            searchResults.library.length === 0 &&
-            searchResults.tools.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-                No se encontraron coincidencias para "{searchQuery}".
-              </p>
-            ) : (
-              <div className="grid-3">
-                {searchResults.patients.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    className="card card--elevated"
-                    style={{ textAlign: 'left', padding: '12px' }}
-                    onClick={() => onOpenPatient(p.id)}
-                  >
-                    <span className="eyebrow">Paciente · {p.code}</span>
-                    <div style={{ fontWeight: 600, marginTop: '2px' }}>{p.fullName}</div>
-                  </button>
-                ))}
-                {searchResults.library.map((r) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    className="card card--elevated"
-                    style={{ textAlign: 'left', padding: '12px' }}
-                    onClick={() => onNavigate('library')}
-                  >
-                    <span className="eyebrow">Biblioteca · {r.category}</span>
-                    <div style={{ fontWeight: 600, marginTop: '2px' }}>{r.title}</div>
-                  </button>
-                ))}
-                {searchResults.tools.map((t) => (
-                  <button
-                    key={t.key}
-                    type="button"
-                    className="card card--elevated"
-                    style={{ textAlign: 'left', padding: '12px' }}
-                    onClick={() => onNavigate('tools')}
-                  >
-                    <span className="eyebrow">Herramienta · {t.approach}</span>
-                    <div style={{ fontWeight: 600, marginTop: '2px' }}>{t.name}</div>
-                  </button>
-                ))}
-              </div>
-            )}
+      {/* KPIs sobrios y útiles */}
+      <div className="kpi-grid">
+        <button type="button" className="kpi" onClick={() => onNavigate('patients')}>
+          <div className="kpi__head">
+            <span className="eyebrow">Pacientes activos</span>
+            <span className="kpi__icon"><Users size={15} /></span>
           </div>
-        )}
+          <div className="kpi__value">{activePatients.length}</div>
+          <div className="kpi__label">{patients.length} expedientes totales</div>
+        </button>
+
+        <button type="button" className="kpi" onClick={() => onNavigate('patients')}>
+          <div className="kpi__head">
+            <span className="eyebrow">Sesiones</span>
+            <span className="kpi__icon"><Calendar size={15} /></span>
+          </div>
+          <div className="kpi__value">{sessions.length}</div>
+          <div className="kpi__label">Documentadas cronológicamente</div>
+        </button>
+
+        <button type="button" className="kpi" onClick={() => onNavigate('library')}>
+          <div className="kpi__head">
+            <span className="eyebrow">Biblioteca</span>
+            <span className="kpi__icon"><BookOpen size={15} /></span>
+          </div>
+          <div className="kpi__value">{library.length}</div>
+          <div className="kpi__label">{library.filter((r) => r.isFavorite).length} favoritos guardados</div>
+        </button>
+
+        <button type="button" className="kpi" onClick={() => onNavigate('tools')}>
+          <div className="kpi__head">
+            <span className="eyebrow">Protocolos TCC</span>
+            <span className="kpi__icon"><Wrench size={15} /></span>
+          </div>
+          <div className="kpi__value">{THERAPEUTIC_TOOLS.length}</div>
+          <div className="kpi__label">Listos para aplicar en consulta</div>
+        </button>
       </div>
 
       {/* Matriz Editorial (Referencia Visual) */}
-      <section aria-label="Mapa de módulos clínicos">
+      <section aria-label="Mapa de módulos clínicos" style={{ marginBottom: 'var(--space-8)' }}>
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">Mapa clínico</span>
+            <h2 className="section-title">Módulos de la plataforma</h2>
+          </div>
+          <span className="text-xs muted">Selecciona una tarjeta para ver detalle y acceso rápido</span>
+        </div>
+
         <div className="editorial-frame">
           <div className="editorial-grid">
             {matrixSlots.map((slot, idx) => {
@@ -368,6 +374,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   style={{ '--card-accent': slot.accent } as React.CSSProperties}
                 >
                   <div>
+                    <div className="matrix-card__index">{slot.index}</div>
                     <div className="matrix-card__meta">{slot.eyebrow}</div>
                     <div className="matrix-card__title">{slot.title}</div>
                   </div>
@@ -381,16 +388,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         </div>
 
-        <div className="spotlight-banner">
+        <div key={activeSlot.index} className="spotlight-banner">
           <div className="spotlight-banner__index">{activeSlot.index}</div>
           <div>
             <div className="eyebrow">{activeSlot.eyebrow}</div>
-            <h2 className="spotlight-banner__title">{activeSlot.title}</h2>
+            <h3 className="spotlight-banner__title">{activeSlot.title}</h3>
             <p className="spotlight-banner__desc">{activeSlot.description}</p>
           </div>
           <div className="spotlight-banner__action-col">
             <span className="eyebrow">{activeSlot.decisionTitle}</span>
-            <p style={{ fontSize: '0.88rem', fontWeight: 500 }}>{activeSlot.decisionText}</p>
+            <p className="text-sm" style={{ fontWeight: 500 }}>{activeSlot.decisionText}</p>
             <div style={{ marginTop: '6px' }}>
               <button type="button" className="btn btn--primary btn--sm" onClick={activeSlot.action}>
                 {activeSlot.ctaLabel} <ArrowRight size={14} />
@@ -400,66 +407,45 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </section>
 
-      {/* Segunda fila funcional: Pacientes recientes + Actividad + Espacio gráfico Gemini */}
-      <div className="grid-2" style={{ marginTop: '24px' }}>
+      {/* Segunda fila: Pacientes recientes + Gráfica útil & Actividad */}
+      <div className="dash-grid">
         <section className="card card--lavender-accent">
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '14px',
-            }}
-          >
+          <div className="section-head">
             <div>
               <span className="eyebrow">Acceso rápido</span>
-              <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>
-                Pacientes recientes
-              </h2>
+              <h2 className="section-title">Pacientes recientes</h2>
             </div>
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() => onNavigate('patients')}
-            >
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onNavigate('patients')}>
               Ver todos <ArrowRight size={14} />
             </button>
           </div>
 
           {recentPatients.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state__title">Sin pacientes activos</div>
-              <p className="empty-state__desc">
-                Registra un paciente para abrir su expediente psicológico integral.
-              </p>
-              <button type="button" className="btn btn--primary btn--sm" onClick={onNewPatient}>
-                Agregar paciente
-              </button>
-            </div>
+            <EmptyState
+              title="Sin pacientes activos"
+              description="Registra un paciente para abrir su expediente psicológico integral."
+              action={
+                <button type="button" className="btn btn--primary btn--sm" onClick={onNewPatient}>
+                  Agregar paciente
+                </button>
+              }
+            />
           ) : (
-            <div style={{ display: 'grid', gap: '10px' }}>
+            <div className="list">
               {recentPatients.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => onOpenPatient(p.id)}
-                  className="card card--elevated"
-                  style={{
-                    padding: '12px 14px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    textAlign: 'left',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{p.fullName}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                <button key={p.id} type="button" className="list-row" onClick={() => onOpenPatient(p.id)}>
+                  <Avatar name={p.fullName} />
+                  <div className="list-row__main">
+                    <div className="list-row__title">{p.fullName}</div>
+                    <div className="list-row__meta">
                       {p.code} · {p.occupation || 'Sin ocupación registrada'}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span className="badge badge--lavender">{p.status}</span>
+                  <div className="list-row__side">
+                    <span className="list-row__tags badge badge--lavender">
+                      <span className={`status-dot status-dot--${p.status}`} />
+                      {p.status}
+                    </span>
                     <ArrowRight size={15} />
                   </div>
                 </button>
@@ -468,61 +454,62 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           )}
         </section>
 
-        <div style={{ display: 'grid', gap: '18px' }}>
-          <section className="card card--rose-accent">
-            <div style={{ marginBottom: '12px' }}>
-              <span className="eyebrow">Trazabilidad local</span>
-              <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>
-                Actividad reciente relevante
-              </h2>
-            </div>
-            {activity.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-                Aún no hay movimientos registrados en esta sesión.
-              </p>
-            ) : (
-              <div style={{ display: 'grid', gap: '10px' }}>
-                {activity.slice(0, 4).map((item) => (
+        <div className="stack">
+          {/* Gráfica minimalista de sesiones */}
+          <section className="card">
+            <span className="eyebrow">Ritmo de consulta</span>
+            <h2 className="section-title" style={{ marginBottom: '8px' }}>Sesiones por periodo</h2>
+            <div className="bars">
+              {monthlyBars.map((b, i) => (
+                <div key={`${b.label}-${i}`} className="bars__col">
+                  <span className="bars__value">{b.value}</span>
                   <div
-                    key={item.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      paddingBottom: '8px',
-                      borderBottom: '1px solid var(--border-subtle)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                      <span style={{ color: 'var(--accent-primary)', marginTop: '2px' }}>
-                        {item.type === 'session' ? (
-                          <Calendar size={15} />
-                        ) : item.type === 'note' ? (
-                          <FileText size={15} />
-                        ) : item.type === 'backup' ? (
-                          <FolderArchive size={15} />
-                        ) : item.type === 'tool' ? (
-                          <Sparkles size={15} />
-                        ) : (
-                          <Users size={15} />
-                        )}
-                      </span>
-                      <div>
-                        <div style={{ fontSize: '0.86rem', fontWeight: 600 }}>{item.title}</div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                          {item.detail}
-                        </div>
+                    className={`bars__bar ${b.current ? 'bars__bar--current' : ''}`}
+                    style={{ height: `${'heightPct' in b ? b.heightPct : 14}%` }}
+                    title={`${b.label}: ${b.value} sesiones`}
+                  />
+                  <span className="bars__label">{b.label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Actividad reciente */}
+          <section className="card card--rose-accent">
+            <span className="eyebrow">Trazabilidad local</span>
+            <h2 className="section-title" style={{ marginBottom: '14px' }}>Actividad reciente</h2>
+            {activity.length === 0 ? (
+              <p className="text-sm muted">Aún no hay movimientos registrados en esta sesión.</p>
+            ) : (
+              <div className="timeline">
+                {activity.slice(0, 4).map((item) => (
+                  <div key={item.id} className="timeline-item">
+                    <div className="timeline-item__dot">
+                      {item.type === 'session' ? (
+                        <Calendar size={13} />
+                      ) : item.type === 'note' ? (
+                        <FileText size={13} />
+                      ) : item.type === 'backup' ? (
+                        <FolderArchive size={13} />
+                      ) : item.type === 'tool' ? (
+                        <Sparkles size={13} />
+                      ) : (
+                        <Users size={13} />
+                      )}
+                    </div>
+                    <div>
+                      <div className="timeline-item__title">{item.title}</div>
+                      <div className="timeline-item__meta">
+                        {item.detail} · {new Date(item.timestamp).toLocaleDateString('es-MX')}
                       </div>
                     </div>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                      {new Date(item.timestamp).toLocaleDateString('es-MX')}
-                    </span>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
+          {/* Sello de identidad */}
           <div
             className="card"
             style={{
@@ -537,40 +524,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           >
             <BrandAssetSlot
               assetKey="brandLogotipoHorizontal"
-              style={{ maxHeight: '58px', width: 'auto', objectFit: 'contain' }}
+              style={{ maxHeight: '52px', width: 'auto', objectFit: 'contain' }}
             />
             <BrandAssetSlot
               assetKey="brandSimboloSecundario"
-              style={{ width: '42px', height: '42px', objectFit: 'contain', opacity: 0.85, flexShrink: 0 }}
+              style={{ width: '38px', height: '38px', objectFit: 'contain', opacity: 0.85, flexShrink: 0 }}
             />
           </div>
-        </div>
-      </div>
-
-      {/* Accesos rápidos a Biblioteca y Herramientas */}
-      <div className="grid-2" style={{ marginTop: '18px' }}>
-        <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px' }}>
-          <div>
-            <span className="eyebrow">Biblioteca psicológica</span>
-            <h3 className="font-serif" style={{ fontSize: '1.2rem', marginTop: '2px' }}>
-              {library.filter((r) => r.isFavorite).length} favoritos · {library.length} recursos verificados
-            </h3>
-          </div>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={() => onNavigate('library')}>
-            <BookOpen size={15} /> Consultar
-          </button>
-        </div>
-
-        <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px' }}>
-          <div>
-            <span className="eyebrow">Herramientas terapéuticas</span>
-            <h3 className="font-serif" style={{ fontSize: '1.2rem', marginTop: '2px' }}>
-              Protocolos TCC listos para aplicar en sesión
-            </h3>
-          </div>
-          <button type="button" className="btn btn--secondary btn--sm" onClick={() => onNavigate('tools')}>
-            <Wrench size={15} /> Abrir estudio
-          </button>
         </div>
       </div>
     </div>

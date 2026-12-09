@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Archive, ArrowRight, Edit3, Plus, RotateCcw, Search, UserPlus } from 'lucide-react';
 import { Patient, PatientStatus } from '../domain/types';
+import { Avatar, EmptyState } from '../components/ui';
 
 interface PatientsPageProps {
   patients: Patient[];
@@ -110,76 +111,76 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
     <div>
       <div className="page-header">
         <div>
-          <span className="eyebrow">Directorio clínico local</span>
+          <span className="eyebrow">Directorio clínico cifrado</span>
           <h1 className="page-header__title">Pacientes y expedientes</h1>
+          <p className="page-lead" style={{ marginTop: '4px' }}>
+            Cada expediente se cifra con una llave AES-256-GCM independiente y un código clínico único.
+          </p>
         </div>
         <button type="button" className="btn btn--primary" onClick={openCreate}>
           <UserPlus size={16} /> Nuevo paciente
         </button>
       </div>
 
-      {/* Buscador y filtros */}
-      <div className="card" style={{ marginBottom: '20px', display: 'grid', gap: '14px' }}>
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: '1 1 280px' }}>
-            <Search
-              size={16}
-              style={{
-                position: 'absolute',
-                left: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--text-muted)',
-              }}
-            />
-            <input
-              type="search"
-              className="input"
-              style={{ paddingLeft: '36px' }}
-              placeholder="Buscar por nombre, código, ocupación o enfoque..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+      {/* Barra de búsqueda + filtros segmentados */}
+      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '20px' }}>
+        <div style={{ position: 'relative', flex: '1 1 280px' }}>
+          <Search
+            size={16}
+            style={{
+              position: 'absolute',
+              left: '12px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              color: 'var(--text-muted)',
+            }}
+          />
+          <input
+            type="search"
+            className="input"
+            style={{ paddingLeft: '38px' }}
+            placeholder="Buscar por nombre, código (ej. VMR-001-2026), ocupación o etiqueta..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
 
-          <div className="pill-tabs" style={{ marginBottom: 0 }}>
-            {(['todos', 'activo', 'seguimiento', 'archivado'] as const).map((st) => (
+        <div className="pill-tabs" style={{ marginBottom: 0 }}>
+          {(['todos', 'activo', 'seguimiento', 'archivado'] as const).map((st) => {
+            const count = st === 'todos' ? patients.length : patients.filter((p) => p.status === st).length;
+            return (
               <button
                 key={st}
                 type="button"
                 className={`pill-tab ${statusFilter === st ? 'pill-tab--active' : ''}`}
                 onClick={() => setStatusFilter(st)}
               >
-                {st === 'todos'
-                  ? `Todos (${patients.length})`
-                  : st.charAt(0).toUpperCase() + st.slice(1)}
+                <span>{st === 'todos' ? 'Todos' : st.charAt(0).toUpperCase() + st.slice(1)}</span>
+                <span className="pill-tab__count">{count}</span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Listado de pacientes */}
+      {/* Listado */}
       {filtered.length === 0 ? (
-        <div className="empty-state">
-          <div className="empty-state__title">Sin coincidencias</div>
-          <p className="empty-state__desc">
-            No hay pacientes que coincidan con los filtros actuales. Puedes limpiar la búsqueda o crear un nuevo expediente.
-          </p>
-          <button type="button" className="btn btn--primary btn--sm" onClick={openCreate}>
-            <Plus size={15} /> Crear paciente
-          </button>
-        </div>
+        <EmptyState
+          title="Sin coincidencias"
+          description="No hay pacientes que coincidan con los filtros actuales. Limpia la búsqueda o crea un nuevo expediente."
+          action={
+            <button type="button" className="btn btn--primary btn--sm" onClick={openCreate}>
+              <Plus size={15} /> Crear paciente
+            </button>
+          }
+        />
       ) : (
         <div className="grid-2">
           {filtered.map((p) => (
             <div
               key={p.id}
-              className={`card card--elevated ${
-                p.status === 'archivado' ? '' : 'card--lavender-accent'
-              }`}
+              className={`card card--elevated ${p.status === 'archivado' ? '' : 'card--lavender-accent'}`}
               style={{
-                cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
@@ -192,34 +193,23 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
               onKeyDown={(e) => e.key === 'Enter' && onOpenPatient(p.id)}
             >
               <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: '10px',
-                  }}
-                >
-                  <div>
-                    <span className="eyebrow">{p.code}</span>
-                    <h2 className="font-serif" style={{ fontSize: '1.35rem', marginTop: '2px' }}>
-                      {p.fullName}
-                    </h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+                    <Avatar name={p.fullName} muted={p.status === 'archivado'} />
+                    <div style={{ minWidth: 0 }}>
+                      <span className="eyebrow" style={{ fontVariantNumeric: 'tabular-nums' }}>{p.code}</span>
+                      <h2 className="font-serif" style={{ fontSize: '1.3rem', marginTop: '2px' }}>
+                        {p.fullName}
+                      </h2>
+                    </div>
                   </div>
-                  <span
-                    className={`badge ${
-                      p.status === 'activo'
-                        ? 'badge--plum'
-                        : p.status === 'seguimiento'
-                        ? 'badge--lavender'
-                        : ''
-                    }`}
-                  >
+                  <span className="badge badge--lavender">
+                    <span className={`status-dot status-dot--${p.status}`} />
                     {p.status}
                   </span>
                 </div>
 
-                <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: '6px' }}>
+                <p className="text-sm" style={{ color: 'var(--text-secondary)', marginTop: '10px' }}>
                   {p.age ? `${p.age} años · ` : ''}
                   {p.occupation || 'Ocupación sin especificar'}
                   {p.lastSessionDate ? ` · Última sesión: ${p.lastSessionDate}` : ''}
@@ -241,16 +231,15 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  paddingTop: '10px',
+                  paddingTop: '12px',
                   borderTop: '1px solid var(--border-subtle)',
                 }}
               >
-                <div style={{ display: 'flex', gap: '6px' }}>
+                <div style={{ display: 'flex', gap: '4px' }}>
                   <button
                     type="button"
                     className="btn btn--ghost btn--sm"
                     onClick={(e) => openEdit(p, e)}
-                    title="Editar datos básicos"
                   >
                     <Edit3 size={14} /> Editar
                   </button>
@@ -261,7 +250,6 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                       e.stopPropagation();
                       onToggleArchive(p);
                     }}
-                    title={p.status === 'archivado' ? 'Reactivar paciente' : 'Archivar paciente'}
                   >
                     {p.status === 'archivado' ? (
                       <>
@@ -292,17 +280,19 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
         </div>
       )}
 
-      {/* Modal Alta / Edición de Paciente */}
+      {/* Modal Alta / Edición */}
       {modalOpen && (
         <div className="modal-backdrop" onClick={() => setModalOpen(false)}>
           <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-            <div style={{ marginBottom: '18px' }}>
-              <span className="eyebrow">
-                {editingPatient ? `Editando ${editingPatient.code}` : 'Nuevo expediente local'}
-              </span>
-              <h2 className="font-serif" style={{ fontSize: '1.5rem' }}>
-                {editingPatient ? 'Actualizar datos del paciente' : 'Registrar nuevo paciente'}
-              </h2>
+            <div className="modal-head">
+              <div>
+                <span className="eyebrow">
+                  {editingPatient ? `Editando ${editingPatient.code}` : 'Nuevo expediente cifrado'}
+                </span>
+                <h2 className="font-serif" style={{ fontSize: '1.5rem', marginTop: '2px' }}>
+                  {editingPatient ? 'Actualizar datos del paciente' : 'Registrar nuevo paciente'}
+                </h2>
+              </div>
             </div>
 
             <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '14px' }}>
@@ -401,7 +391,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
+              <div className="modal-foot">
                 <button type="button" className="btn btn--ghost" onClick={() => setModalOpen(false)}>
                   Cancelar
                 </button>

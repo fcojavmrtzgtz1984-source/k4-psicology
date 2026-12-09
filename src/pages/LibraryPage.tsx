@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, Copy, ExternalLink, Plus, Search, Star } from 'lucide-react';
 import { LibraryCategory, LibraryResource } from '../domain/types';
 import { BrandAssetSlot } from '../components/BrandAssetSlot';
+import { EmptyState } from '../components/ui';
 
 interface LibraryPageProps {
   resources: LibraryResource[];
@@ -152,12 +153,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="empty-state">
-          <div className="empty-state__title">Sin recursos en esta selección</div>
-          <p className="empty-state__desc">
-            Ajusta los filtros o incorpora una nueva referencia científica verificada.
-          </p>
-        </div>
+        <EmptyState
+          title="Sin recursos en esta selección"
+          description="Ajusta los filtros o incorpora una nueva referencia científica verificada."
+        />
       ) : (
         <div className="grid-2">
           {filtered.map((res) => (
@@ -238,9 +237,9 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
 
             <p style={{ marginTop: '14px', lineHeight: 1.6 }}>{selectedResource.summary}</p>
 
-            <div className="card" style={{ marginTop: '16px', background: 'var(--bg-surface-subtle)' }}>
+            <div className="surface-sunken" style={{ marginTop: '16px' }}>
               <span className="eyebrow">Referencia bibliográfica</span>
-              <p style={{ fontSize: '0.86rem', marginTop: '6px' }}>{selectedResource.bibliographicReference}</p>
+              <p className="text-sm" style={{ marginTop: '6px' }}>{selectedResource.bibliographicReference}</p>
               <button
                 type="button"
                 className="btn btn--secondary btn--sm"
@@ -251,7 +250,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
               </button>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
+            <div className="modal-foot">
               {selectedResource.sourceUrl && (
                 <a
                   href={selectedResource.sourceUrl}
@@ -364,7 +363,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 />
                 Recurso de acceso abierto / dominio público autorizado
               </label>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+              <div className="modal-foot">
                 <button type="button" className="btn btn--ghost" onClick={() => setAddModalOpen(false)}>
                   Cancelar
                 </button>

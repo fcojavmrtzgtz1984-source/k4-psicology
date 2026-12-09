@@ -51,6 +51,7 @@ import {
 import { listUsers } from '../infrastructure/storage/secureDb';
 import { renderDocxToHtml, renderPdfPagesToCanvases } from '../infrastructure/documents/documentPreview';
 import { FormalDocumentsPanel } from '../components/FormalDocumentsPanel';
+import { Avatar } from '../components/ui';
 
 interface PatientRecordPageProps {
   session: UnlockedSession;
@@ -461,38 +462,44 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
 
   return (
     <div>
-      {/* Cabecera del expediente */}
-      <div className="page-header">
-        <div>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={onBack} style={{ marginBottom: '6px', paddingLeft: 0 }}>
-            <ArrowLeft size={15} /> Volver a Pacientes
-          </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <span className="badge badge--plum">{patient.code}</span>
-            <span className="badge badge--lavender">{patient.status}</span>
+      {/* Cabecera de identidad del paciente */}
+      <button type="button" className="back-link" onClick={onBack}>
+        <ArrowLeft size={15} /> Volver a Pacientes
+      </button>
+
+      <section className="patient-hero">
+        <Avatar name={patient.fullName} size="lg" muted={patient.status === 'archivado'} />
+
+        <div style={{ minWidth: 0 }}>
+          <div className="patient-hero__badges">
+            <span className="badge badge--plum" style={{ fontVariantNumeric: 'tabular-nums' }}>{patient.code}</span>
+            <span className="badge badge--lavender">
+              <span className={`status-dot status-dot--${patient.status}`} />
+              {patient.status}
+            </span>
             <span className="eyebrow">Expediente Psicológico Integral</span>
           </div>
-          <h1 className="page-header__title" style={{ marginTop: '4px' }}>
-            {patient.fullName}
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginTop: '4px' }}>
-            {patient.age ? `${patient.age} años · ` : ''}
-            {patient.occupation || 'Ocupación sin especificar'} · {sessions.length} sesiones ·{' '}
-            {notes.length} anotaciones profesionales · {documents.length} documentos
-          </p>
+          <h1 className="patient-hero__name">{patient.fullName}</h1>
+          <div className="patient-hero__facts">
+            {patient.age && <span>Edad: <strong>{patient.age} años</strong></span>}
+            <span>Ocupación: <strong>{patient.occupation || 'Sin especificar'}</strong></span>
+            <span>Sesiones: <strong>{sessions.length}</strong></span>
+            <span>Notas privadas: <strong>{notes.length}</strong></span>
+            <span>Documentos: <strong>{formalDocs.length + documents.length}</strong></span>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <div className="patient-hero__actions">
           <button type="button" className="btn btn--secondary" onClick={() => onGoToTools(patient.id)}>
-            <Wrench size={15} /> Aplicar herramienta TCC
+            <Wrench size={15} /> Herramienta TCC
           </button>
           <button type="button" className="btn btn--primary" onClick={handleSaveRecord} disabled={saving}>
             <Save size={15} /> {saving ? 'Guardando...' : 'Guardar expediente'}
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Pestañas directas sin menús profundos */}
+      {/* Pestañas segmentadas */}
       <div className="pill-tabs">
         <button
           type="button"
@@ -506,42 +513,47 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
           className={`pill-tab ${activeTab === 'clinica' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('clinica')}
         >
-          3–8, 10, 13–14. Historia, Plan y Seguimiento
+          3–8, 10, 13–14. Historia y Plan
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'sesiones' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('sesiones')}
         >
-          9. Sesiones ({sessions.length})
+          <span>9. Sesiones</span>
+          <span className="pill-tab__count">{sessions.length}</span>
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'anotaciones' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('anotaciones')}
         >
-          11. Anotaciones del Profesional ({notes.length})
+          <span>11. Anotaciones</span>
+          <span className="pill-tab__count">{notes.length}</span>
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'recetas' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('recetas')}
         >
-          Recetas y Firmas ({formalDocs.length})
+          <span>Recetas y Firmas</span>
+          <span className="pill-tab__count">{formalDocs.length}</span>
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'documentos' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('documentos')}
         >
-          12. Adjuntos ({documents.length})
+          <span>12. Adjuntos</span>
+          <span className="pill-tab__count">{documents.length}</span>
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'herramientas' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('herramientas')}
         >
-          Herramientas TCC ({toolApps.length})
+          <span>TCC</span>
+          <span className="pill-tab__count">{toolApps.length}</span>
         </button>
       </div>
 
@@ -1124,11 +1136,16 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
       {activeTab === 'sesiones' && (
         <div>
           {pendingDraft && (
-            <div className="card card--plum-accent" style={{ marginBottom: '16px', background: 'var(--status-warn-bg)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <span className="eyebrow">Sesión pendiente recuperable (cifrada)</span>
-                <div style={{ fontWeight: 600 }}>
-                  Borrador guardado el {new Date(pendingDraft.savedAt).toLocaleString('es-MX')}
+            <div className="draft-banner">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div className="draft-banner__icon">
+                  <History size={18} />
+                </div>
+                <div>
+                  <span className="eyebrow">Borrador de sesión pendiente (cifrado AES-256-GCM)</span>
+                  <div style={{ fontWeight: 600, fontSize: '0.94rem' }}>
+                    Guardado automáticamente el {new Date(pendingDraft.savedAt).toLocaleString('es-MX')}
+                  </div>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -1157,16 +1174,21 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
               </div>
             </div>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
+
+          <div className="section-head">
             <div>
               <span className="eyebrow">Apartado 09 · Cronología clínica</span>
-              <h2 className="font-serif" style={{ fontSize: '1.4rem' }}>
-                Registro de sesiones
-              </h2>
+              <h2 className="section-title">Registro de sesiones</h2>
             </div>
             <button type="button" className="btn btn--primary" onClick={openNewSession}>
-              <Plus size={15} /> Registrar sesión
+              <Plus size={15} /> Iniciar nueva consulta
             </button>
+          </div>
+
+          <div className="state-legend">
+            <span><span className="status-dot status-dot--activo" /> Sesión más reciente</span>
+            <span><span className="status-dot status-dot--seguimiento" /> Sesiones anteriores finalizadas</span>
+            {pendingDraft && <span><span className="status-dot" style={{ background: 'var(--warning)' }} /> Borrador recuperable</span>}
           </div>
 
           {sessions.length === 0 ? (
@@ -1180,37 +1202,61 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
               </button>
             </div>
           ) : (
-            <div style={{ display: 'grid', gap: '14px' }}>
-              {sessions.map((s) => (
-                <article key={s.id} className="card card--elevated card--lavender-accent">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
-                    <div>
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        <span className="badge badge--plum">Sesión #{s.sessionNumber}</span>
-                        <span className="badge">
-                          <Calendar size={12} /> {s.date}
-                        </span>
-                        <span className="badge">{s.durationMinutes} min · {s.modality}</span>
-                        <span className="badge badge--lavender">{s.progressIndicator}</span>
-                      </div>
-                      <h3 className="font-serif" style={{ fontSize: '1.25rem', marginTop: '8px' }}>
-                        {s.focusTopic}
-                      </h3>
-                    </div>
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => openEditSession(s)}>
-                      <Edit3 size={14} /> Editar
-                    </button>
+            <div className="session-timeline">
+              {sessions.map((s, idx) => (
+                <article
+                  key={s.id}
+                  className={`session-card ${idx === 0 ? 'session-card--latest' : ''}`}
+                >
+                  <div className="session-card__marker">
+                    <span className="session-card__marker-num">#{s.sessionNumber}</span>
+                    <span className="session-card__marker-label">{idx === 0 ? 'Actual' : 'Finalizada'}</span>
                   </div>
 
-                  <div style={{ marginTop: '12px', display: 'grid', gap: '8px', fontSize: '0.9rem' }}>
-                    <p><strong>Resumen:</strong> {s.summary}</p>
-                    {s.interventionsUsed && <p><strong>Intervenciones:</strong> {s.interventionsUsed}</p>}
-                    {s.patientResponse && <p><strong>Respuesta del paciente:</strong> {s.patientResponse}</p>}
-                    {s.homeworkAssigned && (
-                      <p style={{ color: 'var(--accent-primary)' }}>
-                        <strong>Acuerdo / Tarea:</strong> {s.homeworkAssigned}
-                      </p>
-                    )}
+                  <div className="card card--elevated session-card__body">
+                    <div className="session-card__head">
+                      <div>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <span className="badge">
+                            <Calendar size={12} /> {s.date}
+                          </span>
+                          <span className="badge">{s.durationMinutes} min · {s.modality}</span>
+                          <span className="badge badge--lavender">{s.progressIndicator}</span>
+                        </div>
+                        <h3 className="session-card__title">{s.focusTopic}</h3>
+                      </div>
+                      <button type="button" className="btn btn--ghost btn--sm" onClick={() => openEditSession(s)}>
+                        <Edit3 size={14} /> Editar
+                      </button>
+                    </div>
+
+                    <div className="session-fields">
+                      <div className="session-field--full">
+                        <div className="session-field__label">Resumen clínico</div>
+                        <div className="session-field__value">{s.summary}</div>
+                      </div>
+                      {s.interventionsUsed && (
+                        <div>
+                          <div className="session-field__label">Intervenciones</div>
+                          <div className="session-field__value">{s.interventionsUsed}</div>
+                        </div>
+                      )}
+                      {s.patientResponse && (
+                        <div>
+                          <div className="session-field__label">Respuesta del paciente</div>
+                          <div className="session-field__value">{s.patientResponse}</div>
+                        </div>
+                      )}
+                      {s.homeworkAssigned && (
+                        <div className="session-agreement">
+                          <CheckCircle2 size={16} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '2px' }} />
+                          <div>
+                            <div className="session-field__label">Acuerdo / Tarea terapéutica</div>
+                            <div className="session-field__value">{s.homeworkAssigned}</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </article>
               ))}
@@ -1451,13 +1497,24 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
         </div>
       )}
 
-      {/* Modal Sesión */}
+      {/* Modal Sesión (Espacio enfocado con auto-guardado cifrado) */}
       {sessionModalOpen && (
         <div className="modal-backdrop" onClick={() => setSessionModalOpen(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
-            <h2 className="font-serif" style={{ fontSize: '1.45rem', marginBottom: '14px' }}>
-              {editingSession ? `Editar Sesión #${editingSession.sessionNumber}` : 'Registrar nueva sesión'}
-            </h2>
+          <div className="modal-panel modal-panel--focus" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <span className="eyebrow">Consulta clínica · {patient.fullName}</span>
+                <h2 className="font-serif" style={{ fontSize: '1.45rem', marginTop: '2px' }}>
+                  {editingSession ? `Editar Sesión #${editingSession.sessionNumber}` : 'Espacio de consulta en curso'}
+                </h2>
+              </div>
+              {!editingSession && (
+                <span className="autosave">
+                  <span className="autosave__dot" />
+                  Borrador cifrado activo
+                </span>
+              )}
+            </div>
             <form onSubmit={handleSaveSession} style={{ display: 'grid', gap: '12px' }}>
               <div className="form-grid">
                 <div>

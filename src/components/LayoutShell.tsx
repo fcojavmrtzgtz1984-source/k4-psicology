@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   BookOpen,
+  ChevronRight,
   Compass,
   FolderArchive,
   LayoutGrid,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ThemeMode, UserRole } from '../domain/types';
 import { BRAND_ASSETS } from '../config/assets';
+import { Avatar } from './ui';
 
 export type NavRoute =
   | 'dashboard'
@@ -41,19 +43,33 @@ interface LayoutShellProps {
   children: React.ReactNode;
 }
 
-const DOCTOR_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: React.ReactNode }> = [
+const DOCTOR_CLINICAL_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: React.ReactNode }> = [
   { id: 'dashboard', label: 'Inicio', shortLabel: 'Inicio', icon: <LayoutGrid size={17} /> },
   { id: 'patients', label: 'Pacientes', shortLabel: 'Pacientes', icon: <Users size={17} /> },
   { id: 'record', label: 'Expediente', shortLabel: 'Expediente', icon: <Compass size={17} /> },
+];
+
+const DOCTOR_STUDIO_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: React.ReactNode }> = [
   { id: 'library', label: 'Biblioteca', shortLabel: 'Biblioteca', icon: <BookOpen size={17} /> },
   { id: 'tools', label: 'Herramientas TCC', shortLabel: 'TCC', icon: <Wrench size={17} /> },
-  { id: 'backup', label: 'Respaldo', shortLabel: 'Respaldo', icon: <FolderArchive size={17} /> },
+  { id: 'backup', label: 'Respaldos', shortLabel: 'Respaldo', icon: <FolderArchive size={17} /> },
   { id: 'profile', label: 'Firma y Claves', shortLabel: 'Firma', icon: <PenTool size={17} /> },
 ];
 
 const ADMIN_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: React.ReactNode }> = [
   { id: 'admin', label: 'Administración y Seguridad', shortLabel: 'Admin', icon: <Shield size={17} /> },
 ];
+
+const ROUTE_TITLES: Record<NavRoute, string> = {
+  dashboard: 'Centro de trabajo clínico',
+  patients: 'Directorio de pacientes',
+  record: 'Expediente psicológico integral',
+  library: 'Biblioteca psicológica',
+  tools: 'Estudio terapéutico TCC',
+  backup: 'Respaldos cifrados',
+  profile: 'Firma profesional y claves',
+  admin: 'Consola técnica y seguridad',
+};
 
 export const LayoutShell: React.FC<LayoutShellProps> = ({
   currentRoute,
@@ -70,142 +86,210 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
   children,
 }) => {
   const isotipoSrc = BRAND_ASSETS.brandIsotipoPrincipal.src;
-  const navItems = userRole === 'admin' ? ADMIN_NAV : DOCTOR_NAV;
+  const allDoctorNav = [...DOCTOR_CLINICAL_NAV, ...DOCTOR_STUDIO_NAV];
+  const mobileItems = userRole === 'admin' ? ADMIN_NAV : allDoctorNav;
+  const homeRoute: NavRoute = userRole === 'admin' ? 'admin' : 'dashboard';
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${isDemo ? 'app-shell--demo' : ''}`}>
       {isDemo && (
-        <div
-          role="note"
-          style={{
-            background: '#51405F',
-            color: '#FAF7F2',
-            padding: '7px 16px',
-            fontSize: '0.74rem',
-            fontWeight: 600,
-            letterSpacing: '0.04em',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '8px',
-          }}
-        >
-          <span>
+        <div className="demo-ribbon" role="note">
+          <span className="demo-ribbon__dot" />
+          <span className="demo-ribbon__full">
             ENTORNO DE DEMOSTRACIÓN — DATOS FICTICIOS — NO UTILIZAR PARA ATENCIÓN CLÍNICA REAL
           </span>
+          <span className="demo-ribbon__short">ENTORNO DE DEMOSTRACIÓN — DATOS FICTICIOS</span>
           {onSwitchDemoRole && (
             <button
               type="button"
+              className="demo-ribbon__switch"
               onClick={() => onSwitchDemoRole(userRole === 'admin' ? 'doctor' : 'admin')}
-              style={{
-                background: '#B9A6D3',
-                color: '#29272D',
-                padding: '3px 10px',
-                borderRadius: '999px',
-                fontSize: '0.72rem',
-                fontWeight: 700,
-              }}
             >
-              {userRole === 'admin' ? 'Cambiar a Doctor Demo' : 'Cambiar a Admin Demo'}
+              {userRole === 'admin' ? 'Ir a Doctor Demo' : 'Ver Admin Demo'}
             </button>
           )}
         </div>
       )}
-      <header className="topbar">
-        <div
-          className="topbar__brand"
-          onClick={() => onNavigate(userRole === 'admin' ? 'admin' : 'dashboard')}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && onNavigate(userRole === 'admin' ? 'admin' : 'dashboard')}
-        >
-          <div className="topbar__emblem" style={{ background: 'rgba(250, 247, 242, 0.94)', padding: '3px' }}>
-            {isotipoSrc ? (
-              <img src={isotipoSrc} alt="Isotipo K4 Psychology" style={{ objectFit: 'contain' }} />
-            ) : (
-              <Activity size={18} />
-            )}
-          </div>
-          <div className="topbar__titles">
-            <span className="topbar__title">K4 Psychology</span>
-            <span className="topbar__subtitle">
-              {userRole === 'admin'
-                ? `Admin · ${userDisplayName}`
-                : activePatientName
-                ? `Expediente · ${activePatientName}`
-                : `${userDisplayName}`}
-            </span>
-          </div>
-        </div>
 
-        <nav className="topbar__nav" aria-label="Navegación principal">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              className={`topbar__nav-item ${
-                currentRoute === item.id ? 'topbar__nav-item--active' : ''
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="topbar__actions">
+      <div className="shell-body">
+        {/* Sidebar escritorio / tablet */}
+        <aside className="sidebar" aria-label="Navegación lateral">
           <div
-            className="status-pill"
-            title={
-              isOnline
-                ? 'Datos cifrados localmente en este dispositivo'
-                : 'Modo sin conexión activo — bóveda local disponible'
-            }
+            className="sidebar__brand"
+            onClick={() => onNavigate(homeRoute)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && onNavigate(homeRoute)}
           >
-            <span
-              className={`status-pill__dot ${!isOnline ? 'status-pill__dot--offline' : ''}`}
-            />
-            <span>{isOnline ? 'cifrado · local' : 'sin conexión'}</span>
+            <div className="sidebar__emblem">
+              {isotipoSrc ? <img src={isotipoSrc} alt="K4 Psychology" /> : <Activity size={18} />}
+            </div>
+            <div className="sidebar__brand-text">
+              <span className="sidebar__brand-name">K4 Psychology</span>
+              <span className="sidebar__brand-tag">
+                {userRole === 'admin' ? 'Consola Técnica' : 'Gestión Clínica'}
+              </span>
+            </div>
           </div>
 
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onToggleTheme}
-            aria-label={theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'}
-            title={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
-          >
-            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-          </button>
+          {userRole === 'doctor' ? (
+            <>
+              <div className="sidebar__section">
+                <div className="sidebar__section-label">Clínica</div>
+                <nav className="sidebar__nav">
+                  {DOCTOR_CLINICAL_NAV.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onNavigate(item.id)}
+                      className={`sidebar__link ${currentRoute === item.id ? 'sidebar__link--active' : ''}`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </nav>
+              </div>
 
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onLogout}
-            aria-label="Cerrar sesión segura"
-            title="Cerrar sesión y limpiar claves de memoria"
-          >
-            <LogOut size={16} />
-          </button>
+              <div className="sidebar__section">
+                <div className="sidebar__section-label">Conocimiento y Resguardo</div>
+                <nav className="sidebar__nav">
+                  {DOCTOR_STUDIO_NAV.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onNavigate(item.id)}
+                      className={`sidebar__link ${currentRoute === item.id ? 'sidebar__link--active' : ''}`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </button>
+                  ))}
+                </nav>
+              </div>
+            </>
+          ) : (
+            <div className="sidebar__section">
+              <div className="sidebar__section-label">Seguridad del Sistema</div>
+              <nav className="sidebar__nav">
+                {ADMIN_NAV.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigate(item.id)}
+                    className={`sidebar__link ${currentRoute === item.id ? 'sidebar__link--active' : ''}`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          )}
+
+          <div className="sidebar__footer">
+            <div className="user-chip">
+              <Avatar name={userDisplayName} size="sm" />
+              <div className="user-chip__meta">
+                <span className="user-chip__name">{userDisplayName}</span>
+                <span className="user-chip__role">
+                  {userRole === 'admin' ? 'Administrador técnico' : 'Profesional clínico'}
+                </span>
+              </div>
+            </div>
+            <div className="sidebar__actions">
+              <button type="button" className="sidebar__action" onClick={onToggleTheme}>
+                {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+                <span>{theme === 'light' ? 'Oscuro' : 'Claro'}</span>
+              </button>
+              <button type="button" className="sidebar__action" onClick={onLogout}>
+                <LogOut size={14} />
+                <span>Salir</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Workspace principal */}
+        <div className="workspace">
+          <header className="topbar">
+            <div
+              className="topbar__mobile-brand"
+              onClick={() => onNavigate(homeRoute)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => e.key === 'Enter' && onNavigate(homeRoute)}
+            >
+              <div className="sidebar__emblem">
+                {isotipoSrc ? <img src={isotipoSrc} alt="K4 Psychology" /> : <Activity size={16} />}
+              </div>
+              <div className="sidebar__brand-text">
+                <span className="sidebar__brand-name">K4 Psychology</span>
+              </div>
+            </div>
+
+            <div className="breadcrumb" aria-label="Ubicación actual">
+              <span>K4</span>
+              <ChevronRight size={14} className="breadcrumb__sep" />
+              <span className="breadcrumb__current">
+                {ROUTE_TITLES[currentRoute]}
+                {currentRoute === 'record' && activePatientName ? ` · ${activePatientName}` : ''}
+              </span>
+            </div>
+
+            <div className="topbar__actions">
+              <div
+                className="status-pill"
+                title={
+                  isOnline
+                    ? 'Datos cifrados localmente en este dispositivo'
+                    : 'Modo sin conexión activo — bóveda local disponible'
+                }
+              >
+                <span className={`status-pill__dot ${!isOnline ? 'status-pill__dot--offline' : ''}`} />
+                <span>{isOnline ? 'cifrado · local' : 'sin conexión'}</span>
+              </div>
+
+              <button
+                type="button"
+                className="icon-btn topbar__mobile-only"
+                onClick={onToggleTheme}
+                aria-label={theme === 'light' ? 'Activar modo oscuro' : 'Activar modo claro'}
+              >
+                {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+              </button>
+
+              <button
+                type="button"
+                className="icon-btn topbar__mobile-only"
+                onClick={onLogout}
+                aria-label="Cerrar sesión segura"
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
+          </header>
+
+          <main className="main-content">
+            <div key={currentRoute} className="view-transition">
+              {children}
+            </div>
+          </main>
         </div>
-      </header>
+      </div>
 
-      <main className="main-content">{children}</main>
-
+      {/* Navegación móvil */}
       <nav
         className="mobile-nav"
         aria-label="Navegación móvil"
-        style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }}
+        style={{ gridTemplateColumns: `repeat(${mobileItems.length}, 1fr)` }}
       >
-        {navItems.map((item) => (
+        {mobileItems.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => onNavigate(item.id)}
-            className={`mobile-nav__item ${
-              currentRoute === item.id ? 'mobile-nav__item--active' : ''
-            }`}
+            className={`mobile-nav__item ${currentRoute === item.id ? 'mobile-nav__item--active' : ''}`}
           >
             {item.icon}
             <span>{item.shortLabel}</span>

@@ -1,123 +1,194 @@
 /* ==========================================================================
-   K4 Psychology — Design Tokens
-   Paleta oficial:
-   - Lavanda: #B9A6D3
-   - Lila suave: #D8C8E8
-   - Rosa empolvado: #E8CCD5
-   - Crema: #F5F0E8
-   - Ciruela: #51405F
-   - Grafito: #29272D
-   - Blanco cálido: #FAF7F2 / #FDFBF7
+   K4 Psychology — Design Tokens v2
+   "Clinical Intelligence. Human Experience."
+   --------------------------------------------------------------------------
+   Paleta de marca (conservada):
+   Lavender #B9A6D3 · Soft Lilac #D8C8E8 · Dusty Rose #E8CCD5
+   Warm Cream #F5F0E8 · Deep Plum #51405F · Graphite #29272D
    ========================================================================== */
 
 :root {
-  /* Paleta base */
+  /* ---------- Brand primitives ---------- */
   --k4-lavender: #B9A6D3;
+  --k4-lavender-300: #CBBCE0;
   --k4-lilac: #D8C8E8;
+  --k4-lilac-100: #EFE8F6;
   --k4-rose: #E8CCD5;
+  --k4-rose-100: #F6E9ED;
   --k4-cream: #F5F0E8;
   --k4-plum: #51405F;
+  --k4-plum-700: #43344F;
+  --k4-plum-800: #362A40;
   --k4-graphite: #29272D;
+  --k4-graphite-900: #1D1B21;
   --k4-warm-white: #FAF7F2;
-  --k4-warm-white-pure: #FDFBF7;
+  --k4-warm-white-pure: #FFFDF9;
 
-  /* Superficies y texto (Modo Claro — por defecto) */
-  --bg-canvas: #F5F0E8;
-  --bg-surface: #FAF7F2;
-  --bg-surface-elevated: #FDFBF7;
-  --bg-surface-subtle: #EFE8DD;
-  --bg-header: #29272D;
-  --bg-card-dark: #29272D;
-  --bg-card-dark-hover: #333038;
-  --bg-notes-panel: #F3EEF7;
+  /* ---------- Surfaces (light) ---------- */
+  --bg-canvas: #F6F2EC;
+  --bg-surface: #FFFDF9;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-surface-subtle: #F1ECE4;
+  --bg-surface-sunken: #ECE6DC;
+  --bg-hover: rgba(81, 64, 95, 0.05);
+  --bg-selected: rgba(185, 166, 211, 0.22);
+  --bg-header: #211F25;
+  --bg-sidebar: #211F25;
+  --bg-sidebar-hover: rgba(245, 240, 232, 0.06);
+  --bg-sidebar-active: rgba(185, 166, 211, 0.16);
+  --bg-card-dark: #2A2730;
+  --bg-card-dark-hover: #332F3A;
+  --bg-notes-panel: #F5F0F9;
 
+  /* ---------- Text ---------- */
   --text-primary: #29272D;
-  --text-secondary: #585260;
-  --text-muted: #7C7585;
+  --text-secondary: #5C5664;
+  --text-muted: #8A8392;
+  --text-faint: #ABA4B3;
   --text-on-dark: #F5F0E8;
-  --text-on-dark-muted: #C2BACB;
+  --text-on-dark-muted: #A9A1B3;
   --text-on-accent: #29272D;
   --text-on-plum: #FAF7F2;
 
-  /* Bordes y divisores */
-  --border-subtle: rgba(41, 39, 45, 0.12);
-  --border-strong: rgba(41, 39, 45, 0.24);
-  --border-dark-grid: rgba(245, 240, 232, 0.14);
+  /* ---------- Lines ---------- */
+  --border-subtle: rgba(41, 39, 45, 0.08);
+  --border-default: rgba(41, 39, 45, 0.12);
+  --border-strong: rgba(41, 39, 45, 0.2);
+  --border-dark-grid: rgba(245, 240, 232, 0.1);
+  --ring: 0 0 0 3px rgba(185, 166, 211, 0.45);
 
-  /* Acentos funcionales */
+  /* ---------- Accents ---------- */
   --accent-primary: #51405F;
+  --accent-primary-hover: #43344F;
   --accent-soft: #B9A6D3;
   --accent-lilac: #D8C8E8;
   --accent-rose: #E8CCD5;
-  --accent-spotlight-bg: #D8C8E8;
-  --accent-spotlight-border: #51405F;
+  --accent-spotlight-bg: #EFE8F6;
+  --accent-spotlight-border: rgba(81, 64, 95, 0.18);
 
-  /* Estados semánticos sobrios */
-  --status-ok-bg: rgba(81, 64, 95, 0.12);
-  --status-ok-text: #51405F;
-  --status-warn-bg: rgba(185, 166, 211, 0.25);
-  --status-warn-text: #443550;
-  --status-danger-bg: rgba(180, 75, 92, 0.12);
-  --status-danger-text: #8F3343;
+  /* ---------- Semantic ---------- */
+  --success: #4E7A63;
+  --success-bg: rgba(78, 122, 99, 0.1);
+  --warning: #9A6B2F;
+  --warning-bg: rgba(196, 150, 84, 0.14);
+  --danger: #A3414E;
+  --danger-bg: rgba(163, 65, 78, 0.09);
+  --info: #51405F;
+  --info-bg: rgba(185, 166, 211, 0.2);
 
-  /* Tipografía editorial */
+  /* Compatibilidad con estados v1 */
+  --status-ok-bg: var(--success-bg);
+  --status-ok-text: var(--success);
+  --status-warn-bg: var(--warning-bg);
+  --status-warn-text: var(--warning);
+  --status-danger-bg: var(--danger-bg);
+  --status-danger-text: var(--danger);
+
+  /* ---------- Typography ---------- */
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
 
-  /* Radios y sombras */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --text-2xs: 0.6875rem;  /* 11 */
+  --text-xs: 0.75rem;     /* 12 */
+  --text-sm: 0.8125rem;   /* 13 */
+  --text-base: 0.9375rem; /* 15 */
+  --text-md: 1.0625rem;   /* 17 */
+  --text-lg: 1.25rem;     /* 20 */
+  --text-xl: 1.5rem;      /* 24 */
+  --text-2xl: 1.875rem;   /* 30 */
+  --text-display: clamp(1.9rem, 3.2vw, 2.6rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ---------- Radii ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
-  --shadow-subtle: 0 2px 10px rgba(41, 39, 45, 0.05);
-  --shadow-elevated: 0 10px 30px rgba(41, 39, 45, 0.10);
+  /* ---------- Elevation ---------- */
+  --shadow-subtle: 0 1px 2px rgba(41, 39, 45, 0.04), 0 1px 1px rgba(41, 39, 45, 0.02);
+  --shadow-card: 0 1px 2px rgba(41, 39, 45, 0.04), 0 4px 16px -6px rgba(41, 39, 45, 0.06);
+  --shadow-raised: 0 2px 4px rgba(41, 39, 45, 0.04), 0 12px 28px -10px rgba(41, 39, 45, 0.12);
+  --shadow-elevated: 0 4px 8px rgba(41, 39, 45, 0.05), 0 24px 56px -16px rgba(41, 39, 45, 0.22);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 
-  /* Espaciado y layout */
-  --header-height: 62px;
+  /* ---------- Layout ---------- */
+  --sidebar-width: 256px;
+  --header-height: 60px;
   --mobile-nav-height: 64px;
-  --container-max: 1320px;
+  --ribbon-h: 0px;
+  --container-max: 1280px;
 
-  /* Transiciones */
+  /* ---------- Motion ---------- */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 360ms;
 }
 
 /* ==========================================================================
-   Modo Oscuro (Grafito Clínico)
+   Dark theme — Graphite Clinical
    ========================================================================== */
 [data-theme='dark'] {
-  --bg-canvas: #1E1C22;
-  --bg-surface: #29272D;
-  --bg-surface-elevated: #312E36;
-  --bg-surface-subtle: #242228;
-  --bg-header: #161519;
-  --bg-card-dark: #252329;
-  --bg-card-dark-hover: #2E2B33;
-  --bg-notes-panel: #27222E;
+  --bg-canvas: #18171B;
+  --bg-surface: #201E24;
+  --bg-surface-elevated: #26242B;
+  --bg-surface-subtle: #1C1B20;
+  --bg-surface-sunken: #151418;
+  --bg-hover: rgba(216, 200, 232, 0.05);
+  --bg-selected: rgba(185, 166, 211, 0.16);
+  --bg-header: #131216;
+  --bg-sidebar: #131216;
+  --bg-card-dark: #24222A;
+  --bg-card-dark-hover: #2C2933;
+  --bg-notes-panel: #221E29;
 
-  --text-primary: #F5F0E8;
-  --text-secondary: #CEC6D6;
-  --text-muted: #9B92A6;
-  --text-on-dark: #F5F0E8;
-  --text-on-dark-muted: #B8B0C2;
-  --text-on-accent: #29272D;
-  --text-on-plum: #FAF7F2;
+  --text-primary: #F2EDE6;
+  --text-secondary: #C6BECF;
+  --text-muted: #948B9F;
+  --text-faint: #6F6879;
 
-  --border-subtle: rgba(245, 240, 232, 0.12);
-  --border-strong: rgba(245, 240, 232, 0.24);
-  --border-dark-grid: rgba(245, 240, 232, 0.12);
+  --border-subtle: rgba(242, 237, 230, 0.07);
+  --border-default: rgba(242, 237, 230, 0.11);
+  --border-strong: rgba(242, 237, 230, 0.2);
 
-  --accent-primary: #B9A6D3;
-  --accent-spotlight-bg: #352D40;
-  --accent-spotlight-border: #B9A6D3;
+  --accent-primary: #C9B8E0;
+  --accent-primary-hover: #D8C8E8;
+  --accent-spotlight-bg: #2A2433;
+  --accent-spotlight-border: rgba(201, 184, 224, 0.2);
 
-  --status-ok-bg: rgba(185, 166, 211, 0.18);
-  --status-ok-text: #D8C8E8;
-  --status-warn-bg: rgba(232, 204, 213, 0.16);
-  --status-warn-text: #E8CCD5;
-  --status-danger-bg: rgba(224, 114, 130, 0.18);
-  --status-danger-text: #F2A5B0;
+  --success: #8DC0A4;
+  --success-bg: rgba(141, 192, 164, 0.12);
+  --warning: #E0B77A;
+  --warning-bg: rgba(224, 183, 122, 0.12);
+  --danger: #EE9AA6;
+  --danger-bg: rgba(238, 154, 166, 0.12);
+  --info: #D8C8E8;
+  --info-bg: rgba(185, 166, 211, 0.14);
 
-  --shadow-subtle: 0 2px 12px rgba(0, 0, 0, 0.25);
-  --shadow-elevated: 0 12px 34px rgba(0, 0, 0, 0.4);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px -8px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.3), 0 14px 32px -12px rgba(0, 0, 0, 0.5);
+  --shadow-elevated: 0 6px 12px rgba(0, 0, 0, 0.35), 0 28px 64px -16px rgba(0, 0, 0, 0.6);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }

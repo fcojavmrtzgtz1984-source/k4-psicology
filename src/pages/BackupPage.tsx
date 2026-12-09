@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  AlertCircle,
   CloudOff,
   Download,
   HardDrive,
   ShieldCheck,
   Upload,
 } from 'lucide-react';
+import { Alert } from '../components/ui';
 import { Patient } from '../domain/types';
 import { UnlockedSession } from '../infrastructure/auth/authService';
 import {
@@ -185,17 +185,11 @@ export const BackupPage: React.FC<BackupPageProps> = ({
             <input type="file" accept=".zip,application/zip" style={{ display: 'none' }} onChange={handleSelectImportFile} />
           </label>
 
-          {inspectError && (
-            <div className="card" style={{ background: 'var(--status-danger-bg)', color: 'var(--status-danger-text)', padding: '12px' }}>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontWeight: 600 }}>
-                <AlertCircle size={16} /> {inspectError}
-              </div>
-            </div>
-          )}
+          {inspectError && <Alert variant="danger">{inspectError}</Alert>}
 
           {inspectSummary && (
-            <div className="card" style={{ background: 'var(--bg-surface-subtle)', display: 'grid', gap: '10px' }}>
-              <p style={{ fontSize: '0.88rem' }}>{inspectSummary}</p>
+            <div className="surface-sunken" style={{ display: 'grid', gap: '10px' }}>
+              <p className="text-sm">{inspectSummary}</p>
               <button type="button" className="btn btn--primary" disabled={busy} onClick={handleConfirmRestore}>
                 Confirmar y restaurar localmente
               </button>

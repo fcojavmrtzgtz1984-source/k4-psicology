@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Play, RotateCcw, Save, Square, Wind } from 'lucide-react';
+import {
+  Brain,
+  CheckCircle2,
+  Play,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Square,
+  Wind,
+} from 'lucide-react';
 import { Patient, TherapeuticToolDefinition, ToolApplicationRecord } from '../domain/types';
 import { THERAPEUTIC_TOOLS } from '../domain/toolsCatalog';
 import { UnlockedSession } from '../infrastructure/auth/authService';
@@ -12,6 +21,13 @@ interface ToolsPageProps {
   preselectedPatientId?: string;
   onNotify: (msg: string) => void;
 }
+
+const TOOL_TINTS: Record<TherapeuticToolDefinition['accentColor'], string> = {
+  lavender: 'rgba(185, 166, 211, 0.28)',
+  lilac: 'rgba(216, 200, 232, 0.42)',
+  rose: 'rgba(232, 204, 213, 0.45)',
+  plum: 'rgba(81, 64, 95, 0.14)',
+};
 
 export const ToolsPage: React.FC<ToolsPageProps> = ({
   session,
@@ -26,7 +42,6 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
   const [responses, setResponses] = useState<Record<string, string>>({});
   const [clinicalSummary, setClinicalSummary] = useState('');
 
-  // Respiración guiada interactiva 4-2-6
   const [breathingActive, setBreathingActive] = useState(false);
   const [breathPhase, setBreathPhase] = useState<'Inhala' | 'Sostén' | 'Exhala'>('Inhala');
   const [breathSec, setBreathSec] = useState(4);
@@ -86,7 +101,6 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     };
 
     await saveEncryptedToolApp(session, record);
-
     setResponses({});
     setClinicalSummary('');
     onNotify('Aplicación terapéutica cifrada y guardada en el expediente del paciente.');
@@ -99,7 +113,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
           <span className="eyebrow">Intervención clínica práctica</span>
           <h1 className="page-header__title">Herramientas terapéuticas TCC</h1>
           <p className="page-lead" style={{ marginTop: '4px' }}>
-            Protocolos interactivos con instrucciones claras para aplicar en sesión y registrar directamente en el expediente.
+            Protocolos interactivos con propósito e instrucciones claras para aplicar en sesión y registrar directamente en el expediente.
           </p>
         </div>
         <div style={{ width: '260px', maxWidth: '100%' }}>
@@ -107,40 +121,57 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
         </div>
       </div>
 
-      {/* Selector de herramientas */}
-      <div className="pill-tabs">
-        {THERAPEUTIC_TOOLS.map((tool) => (
-          <button
-            key={tool.key}
-            type="button"
-            className={`pill-tab ${selectedTool.key === tool.key ? 'pill-tab--active' : ''}`}
-            onClick={() => handleSelectTool(tool)}
-          >
-            {tool.name}
-          </button>
-        ))}
-      </div>
+      <div className="tools-layout">
+        {/* Rail selector de herramientas */}
+        <aside className="tools-rail" aria-label="Catálogo de herramientas">
+          <div className="tools-group">
+            <div className="tools-group__label">Protocolos disponibles ({THERAPEUTIC_TOOLS.length})</div>
+            {THERAPEUTIC_TOOLS.map((tool) => {
+              const active = selectedTool.key === tool.key;
+              return (
+                <button
+                  key={tool.key}
+                  type="button"
+                  onClick={() => handleSelectTool(tool)}
+                  className={`tool-item ${active ? 'tool-item--active' : ''}`}
+                >
+                  <span
+                    className="tool-item__icon"
+                    style={{ '--tool-tint': TOOL_TINTS[tool.accentColor] } as React.CSSProperties}
+                  >
+                    {tool.key === 'breathing' ? <Wind size={15} /> : tool.key.includes('thought') || tool.key.includes('cognitive') ? <Brain size={15} /> : <Sparkles size={15} />}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="tool-item__name">{tool.name}</div>
+                    <div className="tool-item__desc">{tool.shortDesc}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </aside>
 
-      <div className="grid-2" style={{ alignItems: 'start' }}>
-        {/* Columna izquierda: Guía clínica y respirador si aplica */}
-        <div style={{ display: 'grid', gap: '16px' }}>
+        {/* Espacio de trabajo de la herramienta seleccionada */}
+        <div className="tool-detail">
           <section className="card card--lavender-accent">
-            <span className="eyebrow">{selectedTool.approach}</span>
-            <h2 className="font-serif" style={{ fontSize: '1.5rem', marginTop: '4px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="eyebrow">{selectedTool.approach}</span>
+              <span className="badge badge--lavender">Protocolo clínico</span>
+            </div>
+            <h2 className="font-serif" style={{ fontSize: '1.55rem', marginTop: '4px' }}>
               {selectedTool.name}
             </h2>
-            <p style={{ color: 'var(--text-secondary)', marginTop: '8px', fontSize: '0.92rem' }}>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '8px', fontSize: '0.94rem' }}>
               {selectedTool.shortDesc}
             </p>
 
-            <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border-subtle)' }}>
-              <span className="eyebrow">Instrucciones paso a paso</span>
-              <ol style={{ margin: '8px 0 0', paddingLeft: '18px', display: 'grid', gap: '6px', fontSize: '0.88rem' }}>
-                {selectedTool.instructions.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ol>
-            </div>
+            <hr className="divider" />
+            <span className="eyebrow" style={{ marginBottom: '10px' }}>Instrucciones paso a paso</span>
+            <ol className="steps">
+              {selectedTool.instructions.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ol>
           </section>
 
           {selectedTool.key === 'breathing' && (
@@ -167,7 +198,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  transition: 'transform 0.9s ease, background-color 0.6s ease',
+                  transition: 'transform 0.9s var(--ease-smooth), background-color 0.6s ease',
                   transform:
                     breathingActive && breathPhase === 'Inhala'
                       ? 'scale(1.12)'
@@ -176,13 +207,13 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
                       : 'scale(1)',
                 }}
               >
-                <strong style={{ fontSize: '1.15rem' }}>{breathPhase}</strong>
+                <strong style={{ fontSize: '1.1rem' }}>{breathPhase}</strong>
                 <span className="font-serif" style={{ fontSize: '2.2rem', lineHeight: 1 }}>
                   {breathSec}s
                 </span>
               </div>
 
-              <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+              <p className="text-sm" style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
                 Ciclos completados: <strong>{cycles}</strong>
               </p>
 
@@ -217,85 +248,86 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               </div>
             </section>
           )}
-        </div>
 
-        {/* Columna derecha: Registro vinculado al expediente */}
-        <section className="card card--elevated card--plum-accent">
-          <span className="eyebrow">Registro en expediente</span>
-          <h3 className="font-serif" style={{ fontSize: '1.35rem', marginBottom: '14px' }}>
-            Aplicar y guardar resultado
-          </h3>
+          <section className="card card--elevated card--plum-accent">
+            <span className="eyebrow">Registro en expediente</span>
+            <h3 className="section-title" style={{ marginBottom: '14px' }}>
+              Aplicar y guardar resultado
+            </h3>
 
-          <form onSubmit={handleSaveApplication} style={{ display: 'grid', gap: '12px' }}>
-            <div>
-              <label className="field-label">Paciente asociado *</label>
-              <select
-                required
-                className="select"
-                value={targetPatientId}
-                onChange={(e) => setTargetPatientId(e.target.value)}
-              >
-                <option value="">Selecciona un paciente...</option>
-                {patients.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.fullName} ({p.code})
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {selectedTool.fields.map((field) => (
-              <div key={field.name}>
-                <label className="field-label">{field.label}</label>
-                {field.type === 'textarea' ? (
-                  <textarea
-                    className="textarea"
-                    placeholder={field.placeholder}
-                    value={responses[field.name] || ''}
-                    onChange={(e) => setResponses({ ...responses, [field.name]: e.target.value })}
-                  />
-                ) : field.type === 'select' ? (
-                  <select
-                    className="select"
-                    value={responses[field.name] || ''}
-                    onChange={(e) => setResponses({ ...responses, [field.name]: e.target.value })}
-                  >
-                    <option value="">Seleccionar...</option>
-                    {field.options?.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    className="input"
-                    placeholder={field.placeholder}
-                    value={responses[field.name] || ''}
-                    onChange={(e) => setResponses({ ...responses, [field.name]: e.target.value })}
-                  />
-                )}
+            <form onSubmit={handleSaveApplication} style={{ display: 'grid', gap: '14px' }}>
+              <div>
+                <label className="field-label">Paciente asociado *</label>
+                <select
+                  required
+                  className="select"
+                  value={targetPatientId}
+                  onChange={(e) => setTargetPatientId(e.target.value)}
+                >
+                  <option value="">Selecciona un paciente...</option>
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.fullName} ({p.code})
+                    </option>
+                  ))}
+                </select>
               </div>
-            ))}
 
-            <div>
-              <label className="field-label">Síntesis clínica del profesional</label>
-              <textarea
-                className="textarea"
-                placeholder="Observaciones sobre la respuesta del paciente (sin diagnósticos automáticos)..."
-                value={clinicalSummary}
-                onChange={(e) => setClinicalSummary(e.target.value)}
-              />
-            </div>
+              {selectedTool.fields.map((field) => (
+                <div key={field.name}>
+                  <label className="field-label">{field.label}</label>
+                  {field.type === 'textarea' ? (
+                    <textarea
+                      className="textarea"
+                      placeholder={field.placeholder}
+                      value={responses[field.name] || ''}
+                      onChange={(e) => setResponses({ ...responses, [field.name]: e.target.value })}
+                    />
+                  ) : field.type === 'select' ? (
+                    <select
+                      className="select"
+                      value={responses[field.name] || ''}
+                      onChange={(e) => setResponses({ ...responses, [field.name]: e.target.value })}
+                    >
+                      <option value="">Seleccionar...</option>
+                      {field.options?.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className="input"
+                      placeholder={field.placeholder}
+                      value={responses[field.name] || ''}
+                      onChange={(e) => setResponses({ ...responses, [field.name]: e.target.value })}
+                    />
+                  )}
+                </div>
+              ))}
 
-            <button type="submit" className="btn btn--primary" style={{ marginTop: '4px' }}>
-              <Save size={15} /> Guardar en expediente del paciente
-            </button>
-            <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <CheckCircle2 size={13} /> Se almacena localmente en IndexedDB dentro del historial del paciente.
-            </p>
-          </form>
-        </section>
+              <div>
+                <label className="field-label">Síntesis clínica del profesional</label>
+                <textarea
+                  className="textarea"
+                  placeholder="Observaciones sobre la respuesta del paciente (sin diagnósticos automáticos)..."
+                  value={clinicalSummary}
+                  onChange={(e) => setClinicalSummary(e.target.value)}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                <span className="text-xs muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                  <CheckCircle2 size={13} /> Cifrado AES-256-GCM en el expediente seleccionado.
+                </span>
+                <button type="submit" className="btn btn--primary">
+                  <Save size={15} /> Guardar en expediente
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
       </div>
     </div>
   );

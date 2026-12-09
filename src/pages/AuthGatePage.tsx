@@ -1,6 +1,16 @@
 import React, { useState } from 'react';
-import { Copy, KeyRound, Lock, Play, Shield, ShieldCheck, UserCheck } from 'lucide-react';
+import {
+  Copy,
+  FileCheck2,
+  KeyRound,
+  Lock,
+  Play,
+  Shield,
+  ShieldCheck,
+  UserCheck,
+} from 'lucide-react';
 import { UserRole } from '../domain/types';
+import { BRAND_ASSETS } from '../config/assets';
 import {
   authenticateUser,
   bootstrapPlatform,
@@ -10,6 +20,7 @@ import {
   UnlockedSession,
 } from '../infrastructure/auth/authService';
 import { enterDemoMode } from '../infrastructure/demo/demoService';
+import { Alert } from '../components/ui';
 
 interface AuthGatePageProps {
   initialized: boolean;
@@ -131,265 +142,258 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100dvh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: '24px 16px',
-        background: 'var(--bg-canvas)',
-      }}
-    >
-      <div style={{ width: '100%', maxWidth: initialized ? '480px' : '780px' }}>
-        <div
-          className="card"
-          style={{
-            background: '#FAF7F2',
-            color: '#29272D',
-            textAlign: 'center',
-            marginBottom: '16px',
-            padding: '16px 20px',
-          }}
-        >
-          <img
-            src="./brand/brand-logotipo-horizontal.png"
-            alt="K4 Psychology"
-            style={{ maxHeight: '54px', width: 'auto', margin: '0 auto', objectFit: 'contain' }}
-          />
-          <p style={{ fontSize: '0.78rem', color: '#51405F', marginTop: '6px', fontWeight: 600 }}>
-            Plataforma Clínica Local-First · Cifrado AES-256-GCM & Argon2id
+    <div className="auth">
+      {/* Columna de identidad */}
+      <aside className="auth__brand">
+        <div className="auth__logo-row">
+          <div className="sidebar__emblem">
+            <img src={BRAND_ASSETS.brandIsotipoPrincipal.src || './brand/isotipo-128.png'} alt="K4 Psychology" />
+          </div>
+          <div className="sidebar__brand-text">
+            <span className="sidebar__brand-name">K4 Psychology</span>
+            <span className="sidebar__brand-tag">K4 Code Studio · Local-First</span>
+          </div>
+        </div>
+
+        <div className="auth__orb" aria-hidden="true">
+          <img src={BRAND_ASSETS.brandIsotipoPrincipal.src || './brand/brand-isotipo-principal.png'} alt="" />
+        </div>
+
+        <div>
+          <h1 className="auth__claim">
+            Clinical Intelligence. <em>Human Experience.</em>
+          </h1>
+          <p className="auth__sub">
+            Plataforma psicológica local-first con cifrado individual por expediente, separación estricta de privilegios y firma documental verificable.
           </p>
         </div>
 
-        {/* Acceso directo a Demostración Pública (aislada de la bóveda clínica real) */}
-        <section
-          className="card card--lavender-accent"
-          style={{
-            marginBottom: '16px',
-            display: 'grid',
-            gap: '10px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <div>
+        <div className="auth__features">
+          <div className="auth__feature">
+            <span className="auth__feature-icon"><Lock size={15} /></span>
+            <span>Bóveda cifrada AES-256-GCM en IndexedDB y derivación Argon2id.</span>
+          </div>
+          <div className="auth__feature">
+            <span className="auth__feature-icon"><ShieldCheck size={15} /></span>
+            <span>El administrador gestiona dispositivos sin poder descifrar expedientes.</span>
+          </div>
+          <div className="auth__feature">
+            <span className="auth__feature-icon"><FileCheck2 size={15} /></span>
+            <span>Documentos clínicos firmados con ECDSA P-256 e integridad SHA-256.</span>
+          </div>
+        </div>
+      </aside>
+
+      {/* Panel interactivo */}
+      <main className="auth__panel">
+        <div className={`auth__panel-inner ${!initialized && !generatedRecovery ? 'auth__panel-inner--wide' : ''}`}>
+          {/* Acceso rápido a Demostración */}
+          <section className="demo-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span className="eyebrow">Presentación pública · Sin registro</span>
-              <h2 className="font-serif" style={{ fontSize: '1.3rem', marginTop: '2px' }}>
-                Explorar demostración interactiva
-              </h2>
+              <span className="badge badge--rose">ENTORNO DE DEMOSTRACIÓN — DATOS FICTICIOS</span>
             </div>
-            <span className="badge badge--rose">Datos 100% ficticios</span>
-          </div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            Consulta los 4 expedientes de ejemplo, sesiones, anotaciones, herramientas TCC, biblioteca y firma documental en un entorno aislado dentro de tu propio navegador.
-          </p>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="btn btn--primary"
-              disabled={busy}
-              onClick={() => handleEnterDemo('doctor')}
-            >
-              <Play size={15} /> {busy ? 'Preparando demostración...' : 'Explorar demostración'}
-            </button>
-            <button
-              type="button"
-              className="btn btn--secondary"
-              disabled={busy}
-              onClick={() => handleEnterDemo('admin')}
-            >
-              <Shield size={15} /> Vista de Administrador (Demo)
-            </button>
-          </div>
-        </section>
-
-        {!initialized && !generatedRecovery && (
-          <section className="card card--elevated card--plum-accent">
-            <span className="eyebrow">Configuración inicial de seguridad (Fase única)</span>
-            <h1 className="font-serif" style={{ fontSize: '1.65rem', marginTop: '4px' }}>
-              Separación de privilegios y generación de claves
-            </h1>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: '6px', marginBottom: '18px' }}>
-              El administrador gestiona usuarios y dispositivos pero <strong>nunca</strong> posee claves para descifrar expedientes. El doctor recibe claves criptográficas individuales protegidas por su contraseña.
-            </p>
-
-            {error && (
-              <div className="card" style={{ background: 'var(--status-danger-bg)', color: 'var(--status-danger-text)', marginBottom: '14px', padding: '12px' }}>
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleBootstrap} style={{ display: 'grid', gap: '18px' }}>
-              <div className="grid-2">
-                <div className="card" style={{ background: 'var(--bg-surface-subtle)', display: 'grid', gap: '10px' }}>
-                  <span className="eyebrow">1. Administrador del sistema (Sin acceso clínico)</span>
-                  <div>
-                    <label className="field-label">Usuario administrador *</label>
-                    <input required className="input" value={adminUser} onChange={(e) => setAdminUser(e.target.value)} />
-                  </div>
-                  <div>
-                    <label className="field-label">Nombre visible *</label>
-                    <input required className="input" value={adminName} onChange={(e) => setAdminName(e.target.value)} />
-                  </div>
-                  <div>
-                    <label className="field-label">Contraseña (mín. 8 caracteres) *</label>
-                    <input required type="password" className="input" value={adminPass} onChange={(e) => setAdminPass(e.target.value)} />
-                  </div>
-                </div>
-
-                <div className="card" style={{ background: 'var(--bg-surface-subtle)', display: 'grid', gap: '10px' }}>
-                  <span className="eyebrow">2. Primer Doctor (Propietario clínico)</span>
-                  <div>
-                    <label className="field-label">Usuario doctor *</label>
-                    <input required className="input" placeholder="Ej. dra.martinez" value={docUser} onChange={(e) => setDocUser(e.target.value)} />
-                  </div>
-                  <div>
-                    <label className="field-label">Nombre profesional *</label>
-                    <input required className="input" placeholder="Ej. Dra. Laura Martínez" value={docName} onChange={(e) => setDocName(e.target.value)} />
-                  </div>
-                  <div className="form-grid">
-                    <div>
-                      <label className="field-label">Cédula profesional *</label>
-                      <input required className="input" placeholder="Ej. 8492014" value={docLicense} onChange={(e) => setDocLicense(e.target.value)} />
-                    </div>
-                    <div>
-                      <label className="field-label">Especialidad *</label>
-                      <input required className="input" value={docSpecialty} onChange={(e) => setDocSpecialty(e.target.value)} />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="field-label">Contraseña clínica (mín. 8 caracteres) *</label>
-                    <input required type="password" className="input" value={docPass} onChange={(e) => setDocPass(e.target.value)} />
-                  </div>
-                </div>
-              </div>
-
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.88rem' }}>
-                <input type="checkbox" checked={migrateDemo} onChange={(e) => setMigrateDemo(e.target.checked)} />
-                Cifrar y migrar los 4 expedientes de demostración hacia la bóveda del primer doctor
-              </label>
-
-              <button type="submit" className="btn btn--primary" disabled={busy}>
-                <ShieldCheck size={16} /> {busy ? 'Generando claves Argon2id + RSA/ECDSA...' : 'Inicializar plataforma segura'}
-              </button>
-            </form>
-          </section>
-        )}
-
-        {!initialized && generatedRecovery && (
-          <section className="card card--elevated card--lavender-accent" style={{ display: 'grid', gap: '14px' }}>
-            <span className="eyebrow">Respaldo de emergencia del doctor</span>
-            <h2 className="font-serif" style={{ fontSize: '1.5rem' }}>
-              Guarda tu código único de recuperación
+            <h2 className="font-serif" style={{ fontSize: '1.35rem', marginTop: '6px' }}>
+              Explorar demostración interactiva
             </h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-              El administrador <strong>no</strong> tiene puerta trasera para descifrar tus expedientes. Si olvidas tu contraseña clínica, solo este código permite recuperar tus claves privadas.
+            <p style={{ fontSize: '0.84rem', color: '#4B4454', marginTop: '4px', marginBottom: '14px' }}>
+              Consulta los 4 expedientes ficticios, sesiones, anotaciones, biblioteca, herramientas TCC y firma documental dentro de tu navegador.
             </p>
-            <div className="card" style={{ background: 'var(--bg-surface-subtle)', fontFamily: 'monospace', fontSize: '0.95rem', wordBreak: 'break-all' }}>
-              {generatedRecovery}
-            </div>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                className="btn btn--secondary"
-                onClick={() => navigator.clipboard?.writeText(generatedRecovery)}
+                className="btn btn--primary"
+                disabled={busy}
+                onClick={() => handleEnterDemo('doctor')}
               >
-                <Copy size={15} /> Copiar código
+                <Play size={15} /> {busy ? 'Preparando...' : 'Explorar demostración'}
               </button>
-              <button type="button" className="btn btn--primary" onClick={onBootstrapDone}>
-                Ya lo guardé · Ir al inicio de sesión
+              <button
+                type="button"
+                className="btn btn--secondary"
+                disabled={busy}
+                onClick={() => handleEnterDemo('admin')}
+              >
+                <Shield size={15} /> Vista Administrador (Demo)
               </button>
             </div>
           </section>
-        )}
 
-        {initialized && (
-          <section className="card card--elevated card--lavender-accent">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px', flexWrap: 'wrap' }}>
-              <div>
-                <span className="eyebrow">Acceso autenticado local</span>
-                <h1 className="font-serif" style={{ fontSize: '1.55rem' }}>
-                  {mode === 'login' ? 'Iniciar sesión' : 'Recuperar cuenta de doctor'}
-                </h1>
-              </div>
-              <span className="badge badge--lavender" title={deviceId}>
-                {deviceLabel}
-              </span>
-            </div>
+          <div className="or-divider">o accede a tu bóveda local</div>
 
-            {error && (
-              <div className="card" style={{ background: 'var(--status-danger-bg)', color: 'var(--status-danger-text)', marginBottom: '12px', padding: '10px 12px', fontSize: '0.88rem' }}>
-                {error}
-              </div>
-            )}
-            {info && (
-              <div className="card" style={{ background: 'var(--status-ok-bg)', color: 'var(--status-ok-text)', marginBottom: '12px', padding: '10px 12px', fontSize: '0.88rem' }}>
-                {info}
-              </div>
-            )}
+          {!initialized && !generatedRecovery && (
+            <section className="card card--elevated card--plum-accent">
+              <span className="eyebrow">Configuración inicial</span>
+              <h2 className="font-serif" style={{ fontSize: '1.45rem', marginTop: '4px' }}>
+                Separación de privilegios y generación de claves
+              </h2>
+              <p className="text-sm muted" style={{ marginTop: '6px', marginBottom: '16px' }}>
+                El administrador gestiona cuentas y dispositivos sin claves clínicas. El doctor recibe su par asimétrico propio protegido por contraseña.
+              </p>
 
-            {mode === 'login' ? (
-              <form onSubmit={handleLogin} style={{ display: 'grid', gap: '14px' }}>
-                <div>
-                  <label className="field-label">Usuario</label>
-                  <input
-                    required
-                    autoComplete="username"
-                    className="input"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Usuario de administrador o doctor"
-                  />
+              {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
+
+              <form onSubmit={handleBootstrap} style={{ display: 'grid', gap: '16px', marginTop: '12px' }}>
+                <div className="grid-2">
+                  <div className="surface-sunken" style={{ display: 'grid', gap: '10px' }}>
+                    <span className="eyebrow">1. Administrador (Sin acceso clínico)</span>
+                    <div>
+                      <label className="field-label">Usuario administrador *</label>
+                      <input required className="input" value={adminUser} onChange={(e) => setAdminUser(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="field-label">Nombre visible *</label>
+                      <input required className="input" value={adminName} onChange={(e) => setAdminName(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="field-label">Contraseña (mín. 8 caracteres) *</label>
+                      <input required type="password" className="input" value={adminPass} onChange={(e) => setAdminPass(e.target.value)} />
+                    </div>
+                  </div>
+
+                  <div className="surface-sunken" style={{ display: 'grid', gap: '10px' }}>
+                    <span className="eyebrow">2. Primer Doctor (Propietario clínico)</span>
+                    <div>
+                      <label className="field-label">Usuario doctor *</label>
+                      <input required className="input" placeholder="Ej. dra.martinez" value={docUser} onChange={(e) => setDocUser(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className="field-label">Nombre profesional *</label>
+                      <input required className="input" placeholder="Ej. Dra. Laura Martínez" value={docName} onChange={(e) => setDocName(e.target.value)} />
+                    </div>
+                    <div className="form-grid">
+                      <div>
+                        <label className="field-label">Cédula *</label>
+                        <input required className="input" placeholder="8492014" value={docLicense} onChange={(e) => setDocLicense(e.target.value)} />
+                      </div>
+                      <div>
+                        <label className="field-label">Especialidad *</label>
+                        <input required className="input" value={docSpecialty} onChange={(e) => setDocSpecialty(e.target.value)} />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="field-label">Contraseña clínica (mín. 8) *</label>
+                      <input required type="password" className="input" value={docPass} onChange={(e) => setDocPass(e.target.value)} />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="field-label">Contraseña</label>
-                  <input
-                    required
-                    type="password"
-                    autoComplete="current-password"
-                    className="input"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </div>
-                <button type="submit" className="btn btn--primary" disabled={busy}>
-                  <Lock size={15} /> {busy ? 'Verificando Argon2id y descifrando claves...' : 'Entrar'}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--ghost btn--sm"
-                  onClick={() => {
-                    setError(null);
-                    setMode('recover');
-                  }}
-                >
-                  <KeyRound size={14} /> Recuperar cuenta de doctor con código
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem' }}>
+                  <input type="checkbox" checked={migrateDemo} onChange={(e) => setMigrateDemo(e.target.checked)} />
+                  Cifrar y migrar los 4 expedientes de ejemplo hacia la bóveda del primer doctor
+                </label>
+
+                <button type="submit" className="btn btn--primary btn--lg" disabled={busy}>
+                  <ShieldCheck size={16} /> {busy ? 'Generando claves Argon2id + RSA/ECDSA...' : 'Inicializar plataforma segura'}
                 </button>
               </form>
-            ) : (
-              <form onSubmit={handleRecover} style={{ display: 'grid', gap: '12px' }}>
-                <div>
-                  <label className="field-label">Usuario de doctor</label>
-                  <input required className="input" value={username} onChange={(e) => setUsername(e.target.value)} />
-                </div>
-                <div>
-                  <label className="field-label">Código de recuperación (K4REC-...)</label>
-                  <input required className="input" value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} />
-                </div>
-                <div>
-                  <label className="field-label">Nueva contraseña (mín. 8 caracteres)</label>
-                  <input required type="password" className="input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-                </div>
-                <button type="submit" className="btn btn--primary" disabled={busy}>
-                  <UserCheck size={15} /> {busy ? 'Recuperando claves...' : 'Restablecer acceso'}
+            </section>
+          )}
+
+          {!initialized && generatedRecovery && (
+            <section className="card card--elevated card--lavender-accent" style={{ display: 'grid', gap: '14px' }}>
+              <span className="eyebrow">Respaldo de emergencia del doctor</span>
+              <h2 className="font-serif" style={{ fontSize: '1.45rem' }}>
+                Guarda tu código único de recuperación
+              </h2>
+              <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                El administrador <strong>no</strong> tiene puerta trasera. Si olvidas tu contraseña, solo este código recupera tus claves privadas.
+              </p>
+              <div className="surface-sunken" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.92rem', wordBreak: 'break-all' }}>
+                {generatedRecovery}
+              </div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button type="button" className="btn btn--secondary" onClick={() => navigator.clipboard?.writeText(generatedRecovery)}>
+                  <Copy size={15} /> Copiar código
                 </button>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMode('login')}>
-                  Volver al inicio de sesión
+                <button type="button" className="btn btn--primary" onClick={onBootstrapDone}>
+                  Ya lo guardé · Ir al inicio de sesión
                 </button>
-              </form>
-            )}
-          </section>
-        )}
-      </div>
+              </div>
+            </section>
+          )}
+
+          {initialized && (
+            <section className="card card--elevated card--lavender-accent">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', gap: '8px', flexWrap: 'wrap' }}>
+                <div>
+                  <span className="eyebrow">Acceso autenticado local</span>
+                  <h2 className="font-serif" style={{ fontSize: '1.5rem', marginTop: '2px' }}>
+                    {mode === 'login' ? 'Iniciar sesión' : 'Recuperar cuenta de doctor'}
+                  </h2>
+                </div>
+                <span className="badge badge--lavender" title={deviceId}>
+                  {deviceLabel}
+                </span>
+              </div>
+
+              {error && <Alert variant="danger">{error}</Alert>}
+              {info && <Alert variant="success">{info}</Alert>}
+
+              {mode === 'login' ? (
+                <form onSubmit={handleLogin} style={{ display: 'grid', gap: '14px', marginTop: '12px' }}>
+                  <div>
+                    <label className="field-label">Usuario</label>
+                    <input
+                      required
+                      autoComplete="username"
+                      className="input"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Usuario de administrador o doctor"
+                    />
+                  </div>
+                  <div>
+                    <label className="field-label">Contraseña</label>
+                    <input
+                      required
+                      type="password"
+                      autoComplete="current-password"
+                      className="input"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
+                  <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={busy}>
+                    <Lock size={15} /> {busy ? 'Verificando Argon2id...' : 'Entrar'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => {
+                      setError(null);
+                      setMode('recover');
+                    }}
+                  >
+                    <KeyRound size={14} /> Recuperar cuenta de doctor con código
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleRecover} style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
+                  <div>
+                    <label className="field-label">Usuario de doctor</label>
+                    <input required className="input" value={username} onChange={(e) => setUsername(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="field-label">Código de recuperación (K4REC-...)</label>
+                    <input required className="input" value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="field-label">Nueva contraseña (mín. 8 caracteres)</label>
+                    <input required type="password" className="input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                  </div>
+                  <button type="submit" className="btn btn--primary btn--lg" disabled={busy}>
+                    <UserCheck size={15} /> {busy ? 'Recuperando claves...' : 'Restablecer acceso'}
+                  </button>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMode('login')}>
+                    Volver al inicio de sesión
+                  </button>
+                </form>
+              )}
+            </section>
+          )}
+        </div>
+      </main>
     </div>
   );
 };
