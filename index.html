@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#29272D" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="description"
+      content="K4 Psychology — Plataforma clínica local de gestión psicológica, expedientes integrales, biblioteca y herramientas TCC."
+    />
+    <link rel="icon" type="image/png" href="./brand/isotipo-128.png" />
+    <link rel="apple-touch-icon" href="./brand/pwa-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>K4 Psychology · Gestión Clínica</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      if (window.location.protocol === 'file:') {
+        document.getElementById('root').innerHTML =
+          '<div style="min-height:100vh;display:grid;place-items:center;background:#F5F0E8;color:#29272D;font-family:system-ui,sans-serif;padding:24px;">' +
+          '<div style="max-width:520px;background:#FAF7F2;border:1px solid rgba(41,39,45,0.16);border-top:4px solid #51405F;border-radius:12px;padding:28px;box-shadow:0 10px 30px rgba(41,39,45,0.08);">' +
+          '<p style="margin:0 0 6px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#51405F;font-weight:700;">K4 Psychology · Servidor Local Requerido</p>' +
+          '<h1 style="margin:0 0 12px;font-family:Georgia,serif;font-size:24px;font-weight:500;">No abras index.html directamente desde file://</h1>' +
+          '<p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:#585260;">Esta aplicación utiliza TypeScript, IndexedDB y PWA, por lo que necesita ejecutarse en un servidor local (<code>http://localhost:5173</code>).</p>' +
+          '<p style="margin:0;font-size:14px;line-height:1.55;color:#29272D;"><strong>Cómo abrirla:</strong> haz doble clic en <code>iniciar-k4-psychology.bat</code> dentro de la carpeta del proyecto, o ejecuta <code>npm install</code> y <code>npm run dev</code> en tu terminal.</p>' +
+          '</div></div>';
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
