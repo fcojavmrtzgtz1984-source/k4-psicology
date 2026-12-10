@@ -84,7 +84,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
   const handleSaveApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!targetPatientId) {
-      onNotify('Selecciona un paciente para asociar la herramienta.');
+      onNotify('Selecciona un expresante para asociar la herramienta.');
       return;
     }
 
@@ -103,7 +103,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     await saveEncryptedToolApp(session, record);
     setResponses({});
     setClinicalSummary('');
-    onNotify('Aplicación terapéutica cifrada y guardada en el expediente del paciente.');
+    onNotify('Herramienta cifrada y guardada en el registro del expresante.');
   };
 
   return (

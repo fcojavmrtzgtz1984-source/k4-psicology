@@ -431,7 +431,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
         {
           id: `obj-${Date.now()}`,
           title: newObjectiveTitle.trim(),
-          area: newObjectiveArea.trim() || 'Clínica',
+          area: newObjectiveArea.trim() || 'Expresiva',
           status: 'en_progreso',
         },
       ],
@@ -1290,7 +1290,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             <div className="empty-state">
               <div className="empty-state__title">Sin anotaciones profesionales</div>
               <p className="empty-state__desc">
-                Registra observaciones clínicas, hipótesis de trabajo o notas de supervisión vinculadas al expediente.
+                Registra observaciones del proceso, comprensiones o notas de supervisión vinculadas al registro.
               </p>
             </div>
           ) : (
@@ -1577,7 +1577,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
                 />
               </div>
               <div>
-                <label className="field-label">Resumen clínico de la sesión</label>
+                <label className="field-label">Resumen del encuentro</label>
                 <textarea
                   className="textarea"
                   value={sessionForm.summary || ''}
@@ -1593,7 +1593,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
                 />
               </div>
               <div>
-                <label className="field-label">Respuesta del paciente</label>
+                <label className="field-label">Resonancia del expresante</label>
                 <input
                   className="input"
                   value={sessionForm.patientResponse || ''}

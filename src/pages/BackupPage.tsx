@@ -75,7 +75,7 @@ export const BackupPage: React.FC<BackupPageProps> = ({
 
   const handleExportSingle = async () => {
     if (!selectedPatientId) {
-      onNotify('Selecciona un paciente para exportar su expediente cifrado.');
+      onNotify('Selecciona un expresante para exportar su registro cifrado.');
       return;
     }
     setBusy(true);

@@ -155,7 +155,7 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
       {docs.length === 0 ? (
         <EmptyState
           title="Sin recetas ni documentos formales"
-          description="Elabora recetas, indicaciones, recomendaciones o informes clínicos con firma criptográfica e imprimibles en PDF."
+          description="Elabora orientaciones, acuerdos, recomendaciones o síntesis de proceso con firma criptográfica e imprimibles en PDF."
           action={
             <button type="button" className="btn btn--primary btn--sm" onClick={openNew}>
               <Plus size={14} /> Crear primer documento

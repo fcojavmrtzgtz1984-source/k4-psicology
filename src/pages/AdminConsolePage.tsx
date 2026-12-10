@@ -57,7 +57,7 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
     username: '',
     displayName: '',
     professionalLicense: '',
-    specialty: 'Psicología Clínica',
+    specialty: 'Pedagogía Psicoexpresiva Humanista',
     institution: '',
     password: '',
   });
@@ -116,7 +116,7 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
       username: '',
       displayName: '',
       professionalLicense: '',
-      specialty: 'Psicología Clínica',
+      specialty: 'Pedagogía Psicoexpresiva Humanista',
       institution: '',
       password: '',
     });

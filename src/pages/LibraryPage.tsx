@@ -362,7 +362,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 </div>
               </div>
               <div>
-                <label className="field-label">Resumen o utilidad clínica</label>
+                <label className="field-label">Resumen o utilidad para el acompañamiento</label>
                 <textarea
                   className="textarea"
                   value={newForm.summary || ''}
