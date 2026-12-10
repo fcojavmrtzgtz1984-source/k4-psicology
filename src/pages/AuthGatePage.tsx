@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Copy,
   KeyRound,
@@ -54,6 +54,25 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
 
   const deviceId = getOrCreateLocalDeviceId();
   const deviceLabel = detectDeviceLabel();
+  const authVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = authVideoRef.current;
+    if (!el) return;
+    el.defaultMuted = true;
+    el.muted = true;
+    el.setAttribute('muted', '');
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+    const tryPlay = () => el.play().catch(() => {});
+    tryPlay();
+    window.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+    window.addEventListener('pointerdown', tryPlay, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('touchstart', tryPlay);
+      window.removeEventListener('pointerdown', tryPlay);
+    };
+  }, []);
 
   const handleEnterDemo = async (role: UserRole) => {
     setError(null);
@@ -144,11 +163,14 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
       {/* Columna izquierda: video visual sin texto ni logotipo superpuesto */}
       <aside className="auth__brand auth__brand--video" aria-label="Presentación visual K4 Psychology">
         <video
+          ref={authVideoRef}
           src="./brand/auth-hero-video.mp4"
           autoPlay
           loop
           muted
           playsInline
+          preload="auto"
+          onCanPlay={() => authVideoRef.current?.play().catch(() => {})}
           className="auth__video"
         />
       </aside>

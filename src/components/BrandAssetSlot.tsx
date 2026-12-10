@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BRAND_ASSETS, BrandAssetKey } from '../config/assets';
 
 interface BrandAssetSlotProps {
@@ -10,8 +10,8 @@ interface BrandAssetSlotProps {
 
 /**
  * Renderiza el recurso gráfico oficial (imagen o video) respetando su proporción
- * original (`object-fit` y encuadre sin deformaciones). Si un recurso aún no ha
- * sido cargado en `public/brand/`, muestra el espacio editorial identificado.
+ * original (`object-fit` y encuadre sin deformaciones). En móviles fuerza los
+ * atributos nativos de reproducción automática silenciosa (`muted`, `playsinline`).
  */
 export const BrandAssetSlot: React.FC<BrandAssetSlotProps> = ({
   assetKey,
@@ -21,23 +21,54 @@ export const BrandAssetSlot: React.FC<BrandAssetSlotProps> = ({
 }) => {
   const asset = BRAND_ASSETS[assetKey];
   const [mediaError, setMediaError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+
+    el.defaultMuted = true;
+    el.muted = true;
+    el.setAttribute('muted', '');
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+
+    const tryPlay = () => {
+      el.play().catch(() => {});
+    };
+    tryPlay();
+
+    const onFirstTouch = () => {
+      tryPlay();
+    };
+    window.addEventListener('touchstart', onFirstTouch, { once: true, passive: true });
+    window.addEventListener('pointerdown', onFirstTouch, { once: true, passive: true });
+
+    return () => {
+      window.removeEventListener('touchstart', onFirstTouch);
+      window.removeEventListener('pointerdown', onFirstTouch);
+    };
+  }, [asset.src]);
 
   if (asset.src && !mediaError) {
     if (asset.mediaType === 'video') {
       return (
         <video
+          ref={videoRef}
           src={asset.src}
           poster={asset.posterSrc}
           autoPlay
           loop
           muted
           playsInline
+          preload="auto"
           aria-label={asset.alt}
           className={`brand-asset-img ${className}`}
           style={{
             objectFit: asset.fit,
             ...style,
           }}
+          onCanPlay={() => videoRef.current?.play().catch(() => {})}
           onError={() => setMediaError(true)}
         />
       );
