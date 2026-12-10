@@ -1,6 +1,6 @@
-# K4 Psychology — Primera Versión Funcional (K4 Code Studio)
+# K4 Psychology — Plataforma de Pedagogía Psicoexpresiva (K4 Code Studio)
 
-Plataforma web y PWA profesional de gestión psicológica local, expedientes integrales, biblioteca científica y herramientas TCC.
+Plataforma web y PWA local-first de acompañamiento psicoexpresivo con corriente humanista, registro de expresantes, biblioteca y herramientas expresivas.
 
 ## Características principales
 - **100% Local (IndexedDB):** Los expedientes, sesiones, anotaciones privadas y documentos PDF/Word se almacenan localmente en el dispositivo del profesional sin enviarse a servidores externos.

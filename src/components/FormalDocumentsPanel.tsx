@@ -28,13 +28,22 @@ interface FormalDocumentsPanelProps {
 }
 
 const DOC_TYPE_LABELS: Record<FormalDocType, string> = {
-  receta: 'Receta',
-  indicaciones: 'Indicaciones médicas / clínicas',
-  recomendaciones: 'Recomendaciones terapéuticas',
-  informe: 'Informe clínico',
-  nota_clinica: 'Nota clínica formal',
+  receta: 'Orientación psicoexpresiva (requiere validación)',
+  indicaciones: 'Acuerdos de acompañamiento',
+  recomendaciones: 'Recomendaciones de bienestar',
+  informe: 'Síntesis del proceso',
+  nota_clinica: 'Nota de acompañamiento',
   personalizado: 'Documento personalizado',
 };
+
+// En demostración pública y uso psicoexpresivo no se muestran recetas médicas por defecto
+const DEMO_SAFE_DOC_TYPES: FormalDocType[] = [
+  'indicaciones',
+  'recomendaciones',
+  'informe',
+  'nota_clinica',
+  'personalizado',
+];
 
 export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
   session,
@@ -54,7 +63,7 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
 
   const openNew = () => {
     setEditing(null);
-    setType('receta');
+    setType('recomendaciones');
     setTitle('');
     setContent('');
     setIssuedDate(new Date().toISOString().slice(0, 10));
@@ -133,13 +142,13 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
       <div className="section-head">
         <div>
           <span className="eyebrow">Elaboración documental · Firma ECDSA P-256</span>
-          <h2 className="section-title">Recetas, indicaciones, informes y documentos</h2>
+          <h2 className="section-title">Orientaciones, síntesis y acuerdos</h2>
           <p className="text-sm muted" style={{ marginTop: '4px' }}>
-            Los borradores sin firma no se presentan como documentos finalizados. Cada firma incluye huella SHA-256 y firma criptográfica del doctor responsable.
+            Los borradores sin firma no se presentan como documentos finalizados. Cada firma incluye huella SHA-256 y firma criptográfica del profesional responsable.
           </p>
         </div>
         <button type="button" className="btn btn--primary" onClick={openNew}>
-          <Plus size={15} /> Nuevo documento / receta
+          <Plus size={15} /> Nuevo documento
         </button>
       </div>
 
@@ -237,9 +246,9 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
           <div className="modal-panel modal-panel--wide" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="eyebrow">Paciente: {patient.fullName} ({patient.code})</span>
+                <span className="eyebrow">Expresante: {patient.fullName} ({patient.code})</span>
                 <h2 className="font-serif" style={{ fontSize: '1.45rem', marginTop: '2px' }}>
-                  {editing ? `Editar documento (generará v${editing.version + 1})` : 'Estudio documental clínico'}
+                  {editing ? `Editar documento (generará v${editing.version + 1})` : 'Estudio documental de acompañamiento'}
                 </h2>
               </div>
             </div>
@@ -250,8 +259,8 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
                   <div>
                     <label className="field-label">Tipo de documento</label>
                     <select className="select" value={type} onChange={(e) => setType(e.target.value as FormalDocType)}>
-                      {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
-                        <option key={k} value={k}>{label}</option>
+                      {(session.isDemo ? DEMO_SAFE_DOC_TYPES : (Object.keys(DOC_TYPE_LABELS) as FormalDocType[])).map((k) => (
+                        <option key={k} value={k}>{DOC_TYPE_LABELS[k]}</option>
                       ))}
                     </select>
                   </div>
@@ -286,7 +295,7 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
                 </div>
 
                 <div style={{ fontSize: '0.78rem', marginBottom: '12px', color: '#4B4454' }}>
-                  <strong>Paciente:</strong> {patient.fullName} ({patient.code})
+                  <strong>Expresante:</strong> {patient.fullName} ({patient.code})
                 </div>
                 <div className="paper__title">{title || 'Título del documento'}</div>
                 <div style={{ whiteSpace: 'pre-wrap' }}>
@@ -323,7 +332,7 @@ export const FormalDocumentsPanel: React.FC<FormalDocumentsPanelProps> = ({
             </div>
           </div>
           <div style={{ marginBottom: '14px', fontSize: '0.88rem' }}>
-            <strong>Paciente:</strong> {printDoc.patientName} ({printDoc.patientCode})
+            <strong>Expresante:</strong> {printDoc.patientName} ({printDoc.patientCode})
           </div>
           <h3 className="paper__title">{printDoc.title}</h3>
           <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{printDoc.content}</p>

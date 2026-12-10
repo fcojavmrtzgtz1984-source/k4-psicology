@@ -90,10 +90,10 @@ export const DoctorSignaturePad: React.FC<DoctorSignaturePadProps> = ({
     <div style={{ display: 'grid', gap: '18px' }}>
       <div className="page-header">
         <div>
-          <span className="eyebrow">Perfil clínico y responsabilidad profesional</span>
+          <span className="eyebrow">Perfil y responsabilidad profesional</span>
           <h1 className="page-header__title">{session.user.displayName}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-            Cédula profesional: <strong>{session.user.doctorProfile?.professionalLicense}</strong> ·{' '}
+            Identificación / Cédula: <strong>{session.user.doctorProfile?.professionalLicense}</strong> ·{' '}
             {session.user.doctorProfile?.specialty} · Claves v{session.user.doctorProfile?.keys.keyVersion}
           </p>
         </div>
@@ -104,7 +104,7 @@ export const DoctorSignaturePad: React.FC<DoctorSignaturePadProps> = ({
           <span className="eyebrow">Firma gráfica visual (complementaria)</span>
           <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>Registrar firma del profesional</h2>
           <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            La firma gráfica acompaña visualmente tus recetas e informes. La autoría e integridad se verifican mediante tu clave criptográfica ECDSA P-256 + huella SHA-256 (no sustituye una e.firma legal gubernamental).
+            La firma gráfica acompaña visualmente tus documentos de acompañamiento. La autoría e integridad se verifican mediante tu clave criptográfica ECDSA P-256 + huella SHA-256 (no sustituye una e.firma legal gubernamental).
           </p>
 
           {session.user.doctorProfile?.graphicSignatureDataUrl && (
@@ -149,9 +149,9 @@ export const DoctorSignaturePad: React.FC<DoctorSignaturePadProps> = ({
 
         <section className="card card--rose-accent" style={{ display: 'grid', gap: '12px', alignContent: 'start' }}>
           <span className="eyebrow">Rotación de credenciales</span>
-          <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>Cambiar contraseña clínica</h2>
+          <h2 className="font-serif" style={{ fontSize: '1.35rem' }}>Cambiar contraseña personal</h2>
           <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            Re-cifra tus claves privadas RSA-OAEP y ECDSA P-256 con una nueva llave derivada por Argon2id sin perder acceso a tus expedientes.
+            Re-cifra tus claves privadas RSA-OAEP y ECDSA P-256 con una nueva llave derivada por Argon2id sin perder acceso a tus registros.
           </p>
           <form onSubmit={handleRotatePassword} style={{ display: 'grid', gap: '10px' }}>
             <div>

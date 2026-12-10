@@ -72,18 +72,18 @@ type RecordTab =
   | 'herramientas';
 
 const NOTE_CATEGORY_LABELS: Record<ProfessionalNoteCategory, string> = {
-  observacion_clinica: 'Observación clínica',
-  hipotesis_trabajo: 'Hipótesis de trabajo',
+  observacion_clinica: 'Observación del proceso',
+  hipotesis_trabajo: 'Comprensión psicoexpresiva',
   supervision: 'Supervisión / interconsulta',
-  contratransferencia: 'Contratransferencia',
+  contratransferencia: 'Resonancia del acompañante',
   seguimiento_interno: 'Seguimiento interno',
 };
 
 const DOC_CATEGORY_LABELS: Record<DocumentCategory, string> = {
   consulta_conservacion: 'PDF · Consulta y conservación',
   editable_word: 'Word · Documento editable',
-  asociado_sesion: 'Asociado a sesión',
-  informe_clinico: 'Informe / documento clínico',
+  asociado_sesion: 'Asociado a encuentro',
+  informe_clinico: 'Síntesis / documento del proceso',
 };
 
 function createEmptyRecord(patientId: string): ClinicalRecord {
@@ -462,9 +462,9 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
 
   return (
     <div>
-      {/* Cabecera de identidad del paciente */}
+      {/* Cabecera de identidad del expresante */}
       <button type="button" className="back-link" onClick={onBack}>
-        <ArrowLeft size={15} /> Volver a Pacientes
+        <ArrowLeft size={15} /> Volver a Expresantes
       </button>
 
       <section className="patient-hero">
@@ -477,13 +477,13 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
               <span className={`status-dot status-dot--${patient.status}`} />
               {patient.status}
             </span>
-            <span className="eyebrow">Expediente Psicológico Integral</span>
+            <span className="eyebrow">Registro del Expresante</span>
           </div>
           <h1 className="patient-hero__name">{patient.fullName}</h1>
           <div className="patient-hero__facts">
             {patient.age && <span>Edad: <strong>{patient.age} años</strong></span>}
             <span>Ocupación: <strong>{patient.occupation || 'Sin especificar'}</strong></span>
-            <span>Sesiones: <strong>{sessions.length}</strong></span>
+            <span>Encuentros: <strong>{sessions.length}</strong></span>
             <span>Notas privadas: <strong>{notes.length}</strong></span>
             <span>Documentos: <strong>{formalDocs.length + documents.length}</strong></span>
           </div>
@@ -491,10 +491,10 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
 
         <div className="patient-hero__actions">
           <button type="button" className="btn btn--secondary" onClick={() => onGoToTools(patient.id)}>
-            <Wrench size={15} /> Herramienta TCC
+            <Wrench size={15} /> Herramienta de acompañamiento
           </button>
           <button type="button" className="btn btn--primary" onClick={handleSaveRecord} disabled={saving}>
-            <Save size={15} /> {saving ? 'Guardando...' : 'Guardar expediente'}
+            <Save size={15} /> {saving ? 'Guardando...' : 'Guardar registro'}
           </button>
         </div>
       </section>
@@ -506,21 +506,21 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
           className={`pill-tab ${activeTab === 'resumen' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('resumen')}
         >
-          1–2. Identificación e Info General
+          1–2. Identificación y Contexto
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'clinica' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('clinica')}
         >
-          3–8, 10, 13–14. Historia y Plan
+          3–8, 10, 13–14. Proceso y Ruta
         </button>
         <button
           type="button"
           className={`pill-tab ${activeTab === 'sesiones' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('sesiones')}
         >
-          <span>9. Sesiones</span>
+          <span>9. Encuentros</span>
           <span className="pill-tab__count">{sessions.length}</span>
         </button>
         <button
@@ -536,7 +536,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
           className={`pill-tab ${activeTab === 'recetas' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('recetas')}
         >
-          <span>Recetas y Firmas</span>
+          <span>Orientaciones y Firmas</span>
           <span className="pill-tab__count">{formalDocs.length}</span>
         </button>
         <button
@@ -552,7 +552,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
           className={`pill-tab ${activeTab === 'herramientas' ? 'pill-tab--active' : ''}`}
           onClick={() => setActiveTab('herramientas')}
         >
-          <span>TCC</span>
+          <span>Herramientas</span>
           <span className="pill-tab__count">{toolApps.length}</span>
         </button>
       </div>
@@ -598,7 +598,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
               />
             </div>
             <div>
-              <label className="field-label">Notas de identificación clínica</label>
+              <label className="field-label">Notas de identificación del proceso</label>
               <textarea
                 className="textarea"
                 value={record.identificationNotes}
@@ -608,7 +608,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
 
             {/* Campos extensibles del paciente + co-autorización */}
             <div style={{ paddingTop: '10px', borderTop: '1px solid var(--border-subtle)', display: 'grid', gap: '8px' }}>
-              <span className="eyebrow">Campos clínicos adicionales</span>
+              <span className="eyebrow">Campos adicionales del expresante</span>
               {customFields.map((cf) => (
                 <div key={cf.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '0.86rem', background: 'var(--bg-surface-subtle)', padding: '6px 10px', borderRadius: '6px' }}>
                   <span><strong>{cf.label}:</strong> {cf.value}</span>
@@ -734,7 +734,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             <section className="card card--lavender-accent" style={{ display: 'grid', gap: '10px' }}>
               <span className="eyebrow">Apartado 03</span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Historia clínica y antecedentes
+                Registro del proceso y antecedentes
               </h2>
               <div>
                 <label className="field-label">Antecedentes personales</label>
@@ -780,7 +780,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             <section className="card card--rose-accent" style={{ display: 'grid', gap: '10px' }}>
               <span className="eyebrow">Apartado 04</span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Motivo de consulta
+                Motivo de acompañamiento
               </h2>
               <div>
                 <label className="field-label">Motivo principal</label>
@@ -831,10 +831,10 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             <section className="card" style={{ display: 'grid', gap: '10px' }}>
               <span className="eyebrow">Apartado 05</span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Evaluación inicial
+                Apreciación inicial del proceso
               </h2>
               <div>
-                <label className="field-label">Examen mental / estado actual</label>
+                <label className="field-label">Observación del encuentro inicial</label>
                 <textarea
                   className="textarea"
                   value={record.initialEvaluation.mentalStatusSummary}
@@ -891,9 +891,9 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             </section>
 
             <section className="card card--plum-accent" style={{ display: 'grid', gap: '12px' }}>
-              <span className="eyebrow">Apartado 06 · Criterio profesional</span>
+              <span className="eyebrow">Apartado 06 · Mirada humanista</span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Hipótesis y observaciones profesionales
+                Comprensión y observaciones del proceso
               </h2>
               <textarea
                 className="textarea"
@@ -906,7 +906,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
                 Apartado 08
               </span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Plan de tratamiento
+                Ruta de acompañamiento
               </h2>
               <div className="form-grid">
                 <div>
@@ -956,7 +956,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
           <section className="card card--lavender-accent">
             <span className="eyebrow">Apartado 07</span>
             <h2 className="font-serif" style={{ fontSize: '1.3rem', marginBottom: '12px' }}>
-              Objetivos terapéuticos
+              Propósitos del proceso
             </h2>
             <div style={{ display: 'grid', gap: '8px', marginBottom: '14px' }}>
               {record.therapeuticObjectives.map((obj) => (
@@ -1025,7 +1025,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             <section className="card" style={{ display: 'grid', gap: '12px' }}>
               <span className="eyebrow">Apartado 10</span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Evolución clínica
+                Evolución del proceso
               </h2>
               <textarea
                 className="textarea"
@@ -1038,7 +1038,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
                 Apartado 13
               </span>
               <h2 className="font-serif" style={{ fontSize: '1.3rem' }}>
-                Historial de tratamientos previos
+                Historial de acompañamientos previos
               </h2>
               {record.treatmentHistory.map((th) => (
                 <div
@@ -1177,17 +1177,17 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
 
           <div className="section-head">
             <div>
-              <span className="eyebrow">Apartado 09 · Cronología clínica</span>
-              <h2 className="section-title">Registro de sesiones</h2>
+              <span className="eyebrow">Apartado 09 · Cronología del proceso</span>
+              <h2 className="section-title">Registro de encuentros</h2>
             </div>
             <button type="button" className="btn btn--primary" onClick={openNewSession}>
-              <Plus size={15} /> Iniciar nueva consulta
+              <Plus size={15} /> Iniciar nuevo encuentro
             </button>
           </div>
 
           <div className="state-legend">
-            <span><span className="status-dot status-dot--activo" /> Sesión más reciente</span>
-            <span><span className="status-dot status-dot--seguimiento" /> Sesiones anteriores finalizadas</span>
+            <span><span className="status-dot status-dot--activo" /> Encuentro más reciente</span>
+            <span><span className="status-dot status-dot--seguimiento" /> Encuentros anteriores finalizados</span>
             {pendingDraft && <span><span className="status-dot" style={{ background: 'var(--warning)' }} /> Borrador recuperable</span>}
           </div>
 
@@ -1232,18 +1232,18 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
 
                     <div className="session-fields">
                       <div className="session-field--full">
-                        <div className="session-field__label">Resumen clínico</div>
+                        <div className="session-field__label">Resumen del encuentro</div>
                         <div className="session-field__value">{s.summary}</div>
                       </div>
                       {s.interventionsUsed && (
                         <div>
-                          <div className="session-field__label">Intervenciones</div>
+                          <div className="session-field__label">Dinámicas y recursos</div>
                           <div className="session-field__value">{s.interventionsUsed}</div>
                         </div>
                       )}
                       {s.patientResponse && (
                         <div>
-                          <div className="session-field__label">Respuesta del paciente</div>
+                          <div className="session-field__label">Resonancia del expresante</div>
                           <div className="session-field__value">{s.patientResponse}</div>
                         </div>
                       )}
@@ -1251,7 +1251,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
                         <div className="session-agreement">
                           <CheckCircle2 size={16} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '2px' }} />
                           <div>
-                            <div className="session-field__label">Acuerdo / Tarea terapéutica</div>
+                            <div className="session-field__label">Acuerdo entre encuentros</div>
                             <div className="session-field__value">{s.homeworkAssigned}</div>
                           </div>
                         </div>
@@ -1275,10 +1275,10 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
                 <span className="eyebrow">Apartado 11 · Uso exclusivo del profesional</span>
               </div>
               <h2 className="font-serif" style={{ fontSize: '1.4rem', marginTop: '2px' }}>
-                Anotaciones privadas del psicólogo
+                Anotaciones privadas del acompañante
               </h2>
               <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Espacio clínico diferenciado de informes o documentos compartibles con el paciente. Cada edición conserva trazabilidad.
+                Espacio reservado y diferenciado de documentos entregables al expresante. Cada edición conserva trazabilidad.
               </p>
             </div>
             <button type="button" className="btn btn--primary" onClick={openNewNote}>
@@ -1465,7 +1465,7 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
             <div className="empty-state">
               <div className="empty-state__title">Sin herramientas aplicadas aún</div>
               <p className="empty-state__desc">
-                Abre el estudio de Herramientas TCC para aplicar un registro de pensamientos, respiración o activación conductual y guardarlo aquí.
+                Abre el módulo de Herramientas para aplicar una guía reflexiva o de respiración y guardarla aquí.
               </p>
             </div>
           ) : (
@@ -1503,9 +1503,9 @@ export const PatientRecordPage: React.FC<PatientRecordPageProps> = ({
           <div className="modal-panel modal-panel--focus" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="eyebrow">Consulta clínica · {patient.fullName}</span>
+                <span className="eyebrow">Encuentro de acompañamiento · {patient.fullName}</span>
                 <h2 className="font-serif" style={{ fontSize: '1.45rem', marginTop: '2px' }}>
-                  {editingSession ? `Editar Sesión #${editingSession.sessionNumber}` : 'Espacio de consulta en curso'}
+                  {editingSession ? `Editar Encuentro #${editingSession.sessionNumber}` : 'Espacio de encuentro en curso'}
                 </h2>
               </div>
               {!editingSession && (

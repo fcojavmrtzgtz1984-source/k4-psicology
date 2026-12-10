@@ -110,10 +110,10 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
     <div>
       <div className="page-header">
         <div>
-          <span className="eyebrow">Intervención clínica práctica</span>
-          <h1 className="page-header__title">Herramientas terapéuticas TCC</h1>
+          <span className="eyebrow">Acompañamiento psicoexpresivo · Enfoque humanista</span>
+          <h1 className="page-header__title">Herramientas de acompañamiento</h1>
           <p className="page-lead" style={{ marginTop: '4px' }}>
-            Protocolos interactivos con propósito e instrucciones claras para aplicar en sesión y registrar directamente en el expediente.
+            Guías prácticas de autoobservación, expresión emocional y respiración consciente para acompañar procesos personales.
           </p>
         </div>
         <div
@@ -170,7 +170,7 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
           <section className="card card--lavender-accent">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <span className="eyebrow">{selectedTool.approach}</span>
-              <span className="badge badge--lavender">Protocolo clínico</span>
+              <span className="badge badge--lavender">Guía de acompañamiento</span>
             </div>
             <h2 className="font-serif" style={{ fontSize: '1.55rem', marginTop: '4px' }}>
               {selectedTool.name}
@@ -264,21 +264,21 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
           )}
 
           <section className="card card--elevated card--plum-accent">
-            <span className="eyebrow">Registro en expediente</span>
+            <span className="eyebrow">Registro en acompañamiento</span>
             <h3 className="section-title" style={{ marginBottom: '14px' }}>
               Aplicar y guardar resultado
             </h3>
 
             <form onSubmit={handleSaveApplication} style={{ display: 'grid', gap: '14px' }}>
               <div>
-                <label className="field-label">Paciente asociado *</label>
+                <label className="field-label">Expresante asociado *</label>
                 <select
                   required
                   className="select"
                   value={targetPatientId}
                   onChange={(e) => setTargetPatientId(e.target.value)}
                 >
-                  <option value="">Selecciona un paciente...</option>
+                  <option value="">Selecciona un expresante...</option>
                   {patients.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.fullName} ({p.code})
@@ -322,10 +322,10 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
               ))}
 
               <div>
-                <label className="field-label">Síntesis clínica del profesional</label>
+                <label className="field-label">Síntesis del acompañante</label>
                 <textarea
                   className="textarea"
-                  placeholder="Observaciones sobre la respuesta del paciente (sin diagnósticos automáticos)..."
+                  placeholder="Observaciones sobre la experiencia del expresante (sin diagnósticos automáticos)..."
                   value={clinicalSummary}
                   onChange={(e) => setClinicalSummary(e.target.value)}
                 />
@@ -333,10 +333,10 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                 <span className="text-xs muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                  <CheckCircle2 size={13} /> Cifrado AES-256-GCM en el expediente seleccionado.
+                  <CheckCircle2 size={13} /> Cifrado AES-256-GCM en el registro seleccionado.
                 </span>
                 <button type="submit" className="btn btn--primary">
-                  <Save size={15} /> Guardar en expediente
+                  <Save size={15} /> Guardar en registro
                 </button>
               </div>
             </form>

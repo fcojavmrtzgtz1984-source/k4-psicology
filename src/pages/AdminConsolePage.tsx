@@ -184,14 +184,14 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
     <div>
       {/* Consola técnica diferenciada del entorno clínico */}
       <section className="admin-hero">
-        <span className="eyebrow">Consola técnica del sistema · Sin acceso clínico</span>
+        <span className="eyebrow">Consola técnica del sistema · Sin acceso a procesos</span>
         <h1>Administración y Seguridad</h1>
         <p>
-          Gestiona cuentas profesionales, autorización de dispositivos, políticas de bloqueo y auditoría técnica. Esta cuenta no posee claves criptográficas para descifrar expedientes ni nombres de pacientes.
+          Gestiona cuentas profesionales, autorización de dispositivos, políticas de bloqueo y auditoría técnica. Esta cuenta no posee claves criptográficas para descifrar registros ni nombres de expresantes.
         </p>
         <div className="shield-chip">
           <ShieldCheck size={15} />
-          <span>Separación criptográfica activa · Cero acceso a bóvedas clínicas</span>
+          <span>Separación criptográfica activa · Cero acceso a registros de expresantes</span>
         </div>
       </section>
 
@@ -200,7 +200,7 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
           Estado técnico
         </button>
         <button type="button" className={`pill-tab ${tab === 'doctors' ? 'pill-tab--active' : ''}`} onClick={() => setTab('doctors')}>
-          Doctores <span className="pill-tab__count">{doctors.length}</span>
+          Profesionales <span className="pill-tab__count">{doctors.length}</span>
         </button>
         <button type="button" className={`pill-tab ${tab === 'devices' ? 'pill-tab--active' : ''}`} onClick={() => setTab('devices')}>
           Dispositivos <span className="pill-tab__count">{devices.length}</span>
@@ -260,9 +260,9 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
       {tab === 'doctors' && (
         <div style={{ display: 'grid', gap: '16px' }}>
           <div className="section-head">
-            <h2 className="section-title">Cuentas de doctores</h2>
+            <h2 className="section-title">Cuentas profesionales</h2>
             <button type="button" className="btn btn--primary" onClick={() => { setNewRecoveryCode(null); setDocModal(true); }}>
-              <UserPlus size={15} /> Registrar doctor
+              <UserPlus size={15} /> Registrar profesional
             </button>
           </div>
           <div className="grid-2">
@@ -399,7 +399,7 @@ export const AdminConsolePage: React.FC<AdminConsolePageProps> = ({
         <div className="card">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <ShieldAlert size={16} style={{ color: 'var(--accent-primary)' }} />
-            <span className="eyebrow">Registro técnico de auditoría (sin contenido clínico)</span>
+            <span className="eyebrow">Registro técnico de auditoría (sin contenido de procesos)</span>
           </div>
           <table className="data-table">
             <thead>

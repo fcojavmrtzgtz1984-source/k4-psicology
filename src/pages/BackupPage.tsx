@@ -132,7 +132,7 @@ export const BackupPage: React.FC<BackupPageProps> = ({
           <span className="eyebrow">Portabilidad cifrada AES-256-GCM</span>
           <h1 className="page-header__title">Respaldos cifrados y restauración</h1>
           <p className="page-lead" style={{ marginTop: '4px' }}>
-            Los archivos exportados no contienen datos clínicos legibles. Solo el doctor autorizado con sus credenciales y claves privadas puede descifrarlos al restaurar.
+            Los archivos exportados no contienen datos legibles. Solo el profesional autorizado con sus credenciales y claves privadas puede descifrarlos al restaurar.
           </p>
         </div>
       </div>
@@ -154,9 +154,9 @@ export const BackupPage: React.FC<BackupPageProps> = ({
           </button>
 
           <div style={{ paddingTop: '14px', borderTop: '1px solid var(--border-subtle)', display: 'grid', gap: '10px' }}>
-            <label className="field-label">O exportar un expediente específico</label>
+            <label className="field-label">O exportar el registro de un expresante específico</label>
             <select className="select" value={selectedPatientId} onChange={(e) => setSelectedPatientId(e.target.value)}>
-              <option value="">Seleccionar paciente...</option>
+              <option value="">Seleccionar expresante...</option>
               {patients.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.fullName} ({p.code})
@@ -164,7 +164,7 @@ export const BackupPage: React.FC<BackupPageProps> = ({
               ))}
             </select>
             <button type="button" className="btn btn--secondary" disabled={busy || !selectedPatientId} onClick={handleExportSingle}>
-              <Download size={15} /> Exportar expediente cifrado
+              <Download size={15} /> Exportar registro cifrado
             </button>
           </div>
         </section>

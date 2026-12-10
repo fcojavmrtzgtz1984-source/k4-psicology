@@ -61,15 +61,15 @@ export async function enterDemoMode(role: UserRole = 'doctor'): Promise<Unlocked
       adminDisplayName: 'Administrador Demo',
       adminPassword: pass,
       doctorUsername: 'dra_demo',
-      doctorDisplayName: 'Dra. Elena Vargas (Demo)',
-      doctorLicense: 'DEMO-0000-K4',
-      doctorSpecialty: 'Psicología Clínica · TCC',
+      doctorDisplayName: 'Elena Vargas (Demo)',
+      doctorLicense: 'DEMO-PSICOEXP-K4',
+      doctorSpecialty: 'Pedagogía Psicoexpresiva · Enfoque Humanista',
       doctorPassword: pass,
       migrateDemoData: true,
       kdfParams: DEMO_KDF_PARAMS,
     });
 
-    // Sembrar firma gráfica de ejemplo y un documento formal firmado para el primer paciente ficticio
+    // Sembrar firma gráfica de ejemplo y un documento formal firmado para el primer expresante ficticio
     const docSession = await authenticateUser('dra_demo', pass, deviceId);
     await saveDoctorGraphicSignature(docSession, DEMO_GRAPHIC_SIGNATURE_SVG);
     const demoPatients = await listAuthorizedPatients(docSession);
@@ -80,13 +80,13 @@ export async function enterDemoMode(role: UserRole = 'doctor'): Promise<Unlocked
         patientId: p.id,
         doctorId: docSession.user.id,
         doctorName: docSession.user.displayName,
-        doctorLicense: 'DEMO-0000-K4',
+        doctorLicense: 'DEMO-PSICOEXP-K4',
         patientCode: p.code,
         patientName: p.fullName,
         type: 'recomendaciones',
-        title: 'Pautas de higiene del sueño y desconexión (Ejemplo)',
+        title: 'Orientaciones de cierre de jornada y respiración consciente (Ejemplo)',
         content:
-          '1. Establecer horario fijo de cierre de jornada laboral.\n2. Practicar 5 minutos de respiración diafragmática 4-2-6 antes de dormir.\n3. Registrar pensamientos automáticos nocturnos para revisar en la siguiente sesión.',
+          '1. Establecer un ritual breve de cierre al terminar la jornada laboral.\n2. Practicar 5 minutos de respiración consciente 4-2-6 antes de descansar.\n3. Anotar en tu bitácora expresiva los pensamientos que surjan para conversarlos en el próximo encuentro.',
         issuedDate: '2026-12-04',
         status: 'borrador',
         version: 1,

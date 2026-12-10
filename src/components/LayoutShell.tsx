@@ -45,13 +45,13 @@ interface LayoutShellProps {
 
 const DOCTOR_CLINICAL_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: React.ReactNode }> = [
   { id: 'dashboard', label: 'Inicio', shortLabel: 'Inicio', icon: <LayoutGrid size={17} /> },
-  { id: 'patients', label: 'Pacientes', shortLabel: 'Pacientes', icon: <Users size={17} /> },
-  { id: 'record', label: 'Expediente', shortLabel: 'Expediente', icon: <Compass size={17} /> },
+  { id: 'patients', label: 'Expresantes', shortLabel: 'Expresantes', icon: <Users size={17} /> },
+  { id: 'record', label: 'Registro', shortLabel: 'Registro', icon: <Compass size={17} /> },
 ];
 
 const DOCTOR_STUDIO_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: React.ReactNode }> = [
   { id: 'library', label: 'Biblioteca', shortLabel: 'Biblioteca', icon: <BookOpen size={17} /> },
-  { id: 'tools', label: 'Herramientas TCC', shortLabel: 'TCC', icon: <Wrench size={17} /> },
+  { id: 'tools', label: 'Herramientas', shortLabel: 'Herram.', icon: <Wrench size={17} /> },
   { id: 'backup', label: 'Respaldos', shortLabel: 'Respaldo', icon: <FolderArchive size={17} /> },
   { id: 'profile', label: 'Firma y Claves', shortLabel: 'Firma', icon: <PenTool size={17} /> },
 ];
@@ -61,11 +61,11 @@ const ADMIN_NAV: Array<{ id: NavRoute; label: string; shortLabel: string; icon: 
 ];
 
 const ROUTE_TITLES: Record<NavRoute, string> = {
-  dashboard: 'Centro de trabajo clínico',
-  patients: 'Directorio de pacientes',
-  record: 'Expediente psicológico integral',
-  library: 'Biblioteca psicológica',
-  tools: 'Estudio terapéutico TCC',
+  dashboard: 'Espacio de acompañamiento',
+  patients: 'Directorio de expresantes',
+  record: 'Registro del expresante',
+  library: 'Biblioteca psicoexpresiva',
+  tools: 'Herramientas de acompañamiento',
   backup: 'Respaldos cifrados',
   profile: 'Firma profesional y claves',
   admin: 'Consola técnica y seguridad',
@@ -96,7 +96,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
         <div className="demo-ribbon" role="note">
           <span className="demo-ribbon__dot" />
           <span className="demo-ribbon__full">
-            ENTORNO DE DEMOSTRACIÓN — DATOS FICTICIOS — NO UTILIZAR PARA ATENCIÓN CLÍNICA REAL
+            ENTORNO DE DEMOSTRACIÓN — DATOS FICTICIOS — NO UTILIZAR PARA ATENCIÓN REAL
           </span>
           <span className="demo-ribbon__short">ENTORNO DE DEMOSTRACIÓN — DATOS FICTICIOS</span>
           {onSwitchDemoRole && (
@@ -105,7 +105,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
               className="demo-ribbon__switch"
               onClick={() => onSwitchDemoRole(userRole === 'admin' ? 'doctor' : 'admin')}
             >
-              {userRole === 'admin' ? 'Ir a Doctor Demo' : 'Ver Admin Demo'}
+              {userRole === 'admin' ? 'Ir a Acompañante Demo' : 'Ver Admin Demo'}
             </button>
           )}
         </div>
@@ -127,7 +127,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
             <div className="sidebar__brand-text">
               <span className="sidebar__brand-name">K4 Psychology</span>
               <span className="sidebar__brand-tag">
-                {userRole === 'admin' ? 'Consola Técnica' : 'Gestión Clínica'}
+                {userRole === 'admin' ? 'Consola Técnica' : 'Pedagogía Psicoexpresiva'}
               </span>
             </div>
           </div>
@@ -135,7 +135,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
           {userRole === 'doctor' ? (
             <>
               <div className="sidebar__section">
-                <div className="sidebar__section-label">Clínica</div>
+                <div className="sidebar__section-label">Acompañamiento</div>
                 <nav className="sidebar__nav">
                   {DOCTOR_CLINICAL_NAV.map((item) => (
                     <button
@@ -193,7 +193,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({
               <div className="user-chip__meta">
                 <span className="user-chip__name">{userDisplayName}</span>
                 <span className="user-chip__role">
-                  {userRole === 'admin' ? 'Administrador técnico' : 'Profesional clínico'}
+                  {userRole === 'admin' ? 'Administrador técnico' : 'Pedagogía psicoexpresiva'}
                 </span>
               </div>
             </div>

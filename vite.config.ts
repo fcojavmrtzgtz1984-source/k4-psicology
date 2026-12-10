@@ -15,10 +15,10 @@ export default defineConfig({
         'brand/app-icon-principal.jpg',
       ],
       manifest: {
-        name: 'K4 Psychology — Gestión Clínica y Conocimiento',
+        name: 'K4 Psychology — Pedagogía Psicoexpresiva Humanista',
         short_name: 'K4 Psychology',
         description:
-          'Plataforma profesional de gestión psicológica, expedientes locales y biblioteca clínica de K4 Code Studio.',
+          'Plataforma local-first de acompañamiento psicoexpresivo humanista, registro de expresantes y biblioteca de recursos de K4 Code Studio.',
         theme_color: '#29272D',
         background_color: '#F5F0E8',
         display: 'standalone',

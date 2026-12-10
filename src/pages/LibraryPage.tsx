@@ -92,10 +92,10 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
     <div>
       <div className="page-header">
         <div>
-          <span className="eyebrow">Acervo clínico y científico</span>
-          <h1 className="page-header__title">Biblioteca psicológica</h1>
+          <span className="eyebrow">Acervo humanista y psicoexpresivo</span>
+          <h1 className="page-header__title">Biblioteca de conocimiento</h1>
           <p className="page-lead" style={{ marginTop: '4px' }}>
-            Referencias verificadas, acceso abierto y literatura clínica organizada en 10 áreas de conocimiento.
+            Referencias verificadas, textos de acceso abierto y literatura sobre desarrollo humano, expresión y acompañamiento.
           </p>
         </div>
         <button type="button" className="btn btn--primary" onClick={() => setAddModalOpen(true)}>

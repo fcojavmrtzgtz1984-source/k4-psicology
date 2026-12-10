@@ -113,82 +113,82 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const matrixSlots: MatrixSlot[] = [
     {
       index: '01',
-      eyebrow: 'Directorio clínico',
-      title: 'Pacientes activos y seguimiento',
-      footer: `${activePatients.length} expedientes vigentes`,
+      eyebrow: 'Directorio de expresantes',
+      title: 'Expresantes activos y seguimiento',
+      footer: `${activePatients.length} registros vigentes`,
       accent: 'var(--k4-lavender)',
       description:
-        'Accede directamente a cada expediente psicológico integral, consulta su evolución cronológica y gestiona altas o seguimientos.',
+        'Accede directamente al registro de cada expresante, consulta su proceso cronológico y gestiona acompañamientos o cierres.',
       decisionTitle: 'ACCIÓN INMEDIATA',
-      decisionText: 'Abrir el directorio completo o dar de alta un nuevo expediente local.',
-      ctaLabel: 'Ir a Pacientes',
+      decisionText: 'Abrir el directorio completo o dar de alta un nuevo registro local.',
+      ctaLabel: 'Ir a Expresantes',
       action: () => onNavigate('patients'),
     },
     {
       index: '02',
-      eyebrow: 'Consulta reciente',
-      title: recentPatients[0] ? recentPatients[0].fullName : 'Sin consultas recientes',
+      eyebrow: 'Encuentro reciente',
+      title: recentPatients[0] ? recentPatients[0].fullName : 'Sin encuentros recientes',
       footer: recentPatients[0]?.lastSessionDate
         ? `Última sesión: ${recentPatients[0].lastSessionDate}`
         : 'Listo para iniciar',
       accent: 'var(--k4-lilac)',
       description: recentPatients[0]
-        ? `Código ${recentPatients[0].code} · Enfoque: ${recentPatients[0].tags.join(', ') || 'Evaluación general'}.`
-        : 'Crea o selecciona un paciente para abrir su expediente completo.',
-      decisionTitle: 'EXPEDIENTE DIRECTO',
-      decisionText: 'Abre los 14 apartados clínicos, sesiones y anotaciones profesionales sin pasos intermedios.',
-      ctaLabel: recentPatients[0] ? 'Abrir expediente' : 'Nuevo paciente',
+        ? `Código ${recentPatients[0].code} · Enfoque: ${recentPatients[0].tags.join(', ') || 'Acompañamiento general'}.`
+        : 'Crea o selecciona un expresante para abrir su registro completo.',
+      decisionTitle: 'REGISTRO DIRECTO',
+      decisionText: 'Abre los apartados del proceso, encuentros y anotaciones profesionales sin pasos intermedios.',
+      ctaLabel: recentPatients[0] ? 'Abrir registro' : 'Nuevo expresante',
       action: () => (recentPatients[0] ? onOpenPatient(recentPatients[0].id) : onNewPatient()),
     },
     {
       index: '03',
-      eyebrow: 'Registro clínico',
-      title: 'Sesiones y evolución',
+      eyebrow: 'Seguimiento del proceso',
+      title: 'Encuentros y evolución',
       footer: `${sessions.length} sesiones documentadas`,
       accent: 'var(--k4-rose)',
       description:
-        'Documenta sesiones cronológicamente, intervenciones aplicadas, respuesta del paciente y tareas terapéuticas vinculadas.',
-      decisionTitle: 'CONTINUIDAD CLÍNICA',
-      decisionText: 'Selecciona un paciente para añadir una nueva sesión o revisar su evolución.',
-      ctaLabel: 'Seleccionar paciente',
+        'Documenta encuentros cronológicamente, dinámicas expresivas, resonancia del expresante y acuerdos entre sesiones.',
+      decisionTitle: 'CONTINUIDAD DEL PROCESO',
+      decisionText: 'Selecciona un expresante para registrar un nuevo encuentro o revisar su avance.',
+      ctaLabel: 'Seleccionar expresante',
       action: () => onNavigate('patients'),
     },
     {
       index: '04',
       eyebrow: 'Espacio reservado',
-      title: 'Anotaciones profesionales',
+      title: 'Anotaciones del acompañante',
       footer: 'Trazabilidad y privacidad local',
       accent: 'var(--k4-plum)',
       description:
-        'Módulo estrictamente diferenciado de los documentos entregables, clasificado por observación, hipótesis, supervisión o seguimiento.',
+        'Módulo estrictamente diferenciado de los documentos entregables, clasificado por observación del proceso, comprensión, supervisión o seguimiento.',
       decisionTitle: 'CRITERIO PROFESIONAL',
-      decisionText: 'Consulta o redacta anotaciones vinculadas a fecha o sesión dentro de cada expediente.',
-      ctaLabel: 'Ver expedientes',
+      decisionText: 'Consulta o redacta anotaciones vinculadas a fecha o encuentro dentro de cada registro.',
+      ctaLabel: 'Ver expresantes',
       action: () => onNavigate('patients'),
     },
     {
       index: '05',
-      eyebrow: 'Conocimiento científico',
-      title: 'Biblioteca psicológica',
+      eyebrow: 'Acervo humanista',
+      title: 'Biblioteca psicoexpresiva',
       footer: `${library.length} referencias en 10 áreas`,
       accent: 'var(--k4-lavender)',
       description:
-        'Consulta bibliografía verificada, artículos de acceso abierto, libros de dominio público y agrega nuevos recursos a tu acervo.',
+        'Consulta bibliografía verificada, textos humanistas, artículos de acceso abierto y agrega nuevos recursos a tu acervo.',
       decisionTitle: 'CONSULTA EDITORIAL',
-      decisionText: 'Filtra por disciplina clínica, guarda favoritos y copia referencias bibliográficas.',
+      decisionText: 'Filtra por disciplina, guarda favoritos y copia referencias bibliográficas.',
       ctaLabel: 'Explorar Biblioteca',
       action: () => onNavigate('library'),
     },
     {
       index: '06',
-      eyebrow: 'Intervención práctica',
-      title: 'Herramientas terapéuticas TCC',
-      footer: `${THERAPEUTIC_TOOLS.length} protocolos interactivos`,
+      eyebrow: 'Dinámicas y reflexión',
+      title: 'Herramientas de acompañamiento',
+      footer: `${THERAPEUTIC_TOOLS.length} guías interactivas`,
       accent: 'var(--k4-rose)',
       description:
-        'Registro de pensamientos, reestructuración cognitiva, activación conductual, respiración 4-2-6 guiada y diario emocional.',
-      decisionTitle: 'APLICACIÓN EN CONSULTA',
-      decisionText: 'Utiliza cualquier herramienta en sesión y guarda el resultado directamente en el expediente.',
+        'Bitácora de pensamientos, identificación de emociones, activación personal, respiración consciente 4-2-6 y diario emocional.',
+      decisionTitle: 'APLICACIÓN EN ENCUENTRO',
+      decisionText: 'Utiliza cualquier herramienta durante la sesión y guarda el resultado directamente en el registro.',
       ctaLabel: 'Abrir Herramientas',
       action: () => onNavigate('tools'),
     },
@@ -199,10 +199,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       footer: 'Integridad ECDSA & SHA-256',
       accent: 'var(--k4-lilac)',
       description:
-        'Adjunta informes clínicos, PDFs de conservación y emite recetas o documentos firmados criptográficamente.',
+        'Adjunta documentos PDF/Word y emite orientaciones o síntesis firmadas criptográficamente.',
       decisionTitle: 'CONSERVACIÓN SEGURA',
       decisionText: 'Todos los archivos permanecen cifrados en IndexedDB dentro de tu dispositivo.',
-      ctaLabel: 'Ir a Expedientes',
+      ctaLabel: 'Ir a Expresantes',
       action: () => onNavigate('patients'),
     },
     {
@@ -212,7 +212,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       footer: 'Exportación .ZIP local',
       accent: 'var(--k4-plum)',
       description:
-        'Genera paquetes de respaldo cifrados completos o por paciente para migrar entre computadora, tablet y Pixel.',
+        'Genera paquetes de respaldo cifrados completos o por expresante para migrar entre computadora, tablet y Pixel.',
       decisionTitle: 'RESGUARDO LOCAL',
       decisionText: 'Descarga un respaldo cifrado o restaura uno previo con verificación SHA-256.',
       ctaLabel: 'Gestionar Respaldos',
@@ -227,15 +227,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* Cabecera de bienvenida */}
       <div className="welcome">
         <div>
-          <span className="eyebrow">Clinical Intelligence · Human Experience</span>
-          <h1 className="page-header__title">Centro de trabajo clínico</h1>
+          <span className="eyebrow">Pedagogía Psicoexpresiva · Corriente Humanista</span>
+          <h1 className="page-header__title">Espacio de acompañamiento</h1>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn--secondary" onClick={() => onNavigate('tools')}>
-            <Wrench size={15} /> Herramienta TCC
+            <Wrench size={15} /> Herramientas
           </button>
           <button type="button" className="btn btn--primary" onClick={onNewPatient}>
-            <Plus size={15} /> Nuevo paciente
+            <Plus size={15} /> Nuevo expresante
           </button>
         </div>
       </div>
@@ -247,15 +247,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
         <div className="hero__veil" aria-hidden="true" />
         <div className="hero__content">
-          <span className="eyebrow">Bóveda clínica local · AES-256-GCM</span>
+          <span className="eyebrow">Bóveda local cifrada · AES-256-GCM</span>
           <h2 className="hero__title">
-            Estructura clínica, conocimiento y seguimiento en un solo lugar.
+            Acompañamiento psicoexpresivo, aprendizaje y procesos humanos en un solo lugar.
           </h2>
           <div className="hero__search">
             <Search size={17} style={{ color: '#51405F', flexShrink: 0 }} />
             <input
               type="search"
-              placeholder="Buscar paciente, código, biblioteca o herramienta TCC..."
+              placeholder="Buscar expresante, código, biblioteca o herramienta..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -284,7 +284,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <Avatar name={p.fullName} size="sm" />
                   <div style={{ minWidth: 0 }}>
                     <div className="list-row__title">{p.fullName}</div>
-                    <div className="list-row__meta">Paciente · {p.code}</div>
+                    <div className="list-row__meta">Expresante · {p.code}</div>
                   </div>
                 </button>
               ))}
@@ -315,20 +315,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <div className="kpi-grid">
         <button type="button" className="kpi" onClick={() => onNavigate('patients')}>
           <div className="kpi__head">
-            <span className="eyebrow">Pacientes activos</span>
+            <span className="eyebrow">Expresantes activos</span>
             <span className="kpi__icon"><Users size={15} /></span>
           </div>
           <div className="kpi__value">{activePatients.length}</div>
-          <div className="kpi__label">{patients.length} expedientes totales</div>
+          <div className="kpi__label">{patients.length} registros totales</div>
         </button>
 
         <button type="button" className="kpi" onClick={() => onNavigate('patients')}>
           <div className="kpi__head">
-            <span className="eyebrow">Sesiones</span>
+            <span className="eyebrow">Encuentros</span>
             <span className="kpi__icon"><Calendar size={15} /></span>
           </div>
           <div className="kpi__value">{sessions.length}</div>
-          <div className="kpi__label">Documentadas cronológicamente</div>
+          <div className="kpi__label">Documentados cronológicamente</div>
         </button>
 
         <button type="button" className="kpi" onClick={() => onNavigate('library')}>
@@ -342,11 +342,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
         <button type="button" className="kpi" onClick={() => onNavigate('tools')}>
           <div className="kpi__head">
-            <span className="eyebrow">Protocolos TCC</span>
+            <span className="eyebrow">Herramientas</span>
             <span className="kpi__icon"><Wrench size={15} /></span>
           </div>
           <div className="kpi__value">{THERAPEUTIC_TOOLS.length}</div>
-          <div className="kpi__label">Listos para aplicar en consulta</div>
+          <div className="kpi__label">Recursos para acompañar procesos</div>
         </button>
       </div>
 
@@ -354,7 +354,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       <section aria-label="Mapa de módulos clínicos" style={{ marginBottom: 'var(--space-8)' }}>
         <div className="section-head">
           <div>
-            <span className="eyebrow">Mapa clínico</span>
+            <span className="eyebrow">Mapa de acompañamiento</span>
             <h2 className="section-title">Módulos de la plataforma</h2>
           </div>
           <span className="text-xs muted">Selecciona una tarjeta para ver detalle y acceso rápido</span>
@@ -413,7 +413,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="section-head">
             <div>
               <span className="eyebrow">Acceso rápido</span>
-              <h2 className="section-title">Pacientes recientes</h2>
+              <h2 className="section-title">Expresantes recientes</h2>
             </div>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => onNavigate('patients')}>
               Ver todos <ArrowRight size={14} />
@@ -422,11 +422,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
           {recentPatients.length === 0 ? (
             <EmptyState
-              title="Sin pacientes activos"
-              description="Registra un paciente para abrir su expediente psicológico integral."
+              title="Sin expresantes activos"
+              description="Registra un expresante para abrir su registro de acompañamiento integral."
               action={
                 <button type="button" className="btn btn--primary btn--sm" onClick={onNewPatient}>
-                  Agregar paciente
+                  Agregar expresante
                 </button>
               }
             />
@@ -457,8 +457,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="stack">
           {/* Gráfica minimalista de sesiones */}
           <section className="card">
-            <span className="eyebrow">Ritmo de consulta</span>
-            <h2 className="section-title" style={{ marginBottom: '8px' }}>Sesiones por periodo</h2>
+            <span className="eyebrow">Ritmo de acompañamiento</span>
+            <h2 className="section-title" style={{ marginBottom: '8px' }}>Encuentros por periodo</h2>
             <div className="bars">
               {monthlyBars.map((b, i) => (
                 <div key={`${b.label}-${i}`} className="bars__col">

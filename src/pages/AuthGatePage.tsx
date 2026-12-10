@@ -161,10 +161,10 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
 
         <div>
           <h1 className="auth__claim">
-            Clinical Intelligence. <em>Human Experience.</em>
+            Pedagogía Psicoexpresiva. <em>Corriente Humanista.</em>
           </h1>
           <p className="auth__sub">
-            Plataforma psicológica local-first con cifrado individual por expediente, separación estricta de privilegios y firma documental verificable.
+            Plataforma local-first para acompañar procesos personales, expresión humana y aprendizaje con cifrado individual por registro y separación estricta de privilegios.
           </p>
         </div>
 
@@ -175,11 +175,11 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
           </div>
           <div className="auth__feature">
             <span className="auth__feature-icon"><ShieldCheck size={15} /></span>
-            <span>El administrador gestiona dispositivos sin poder descifrar expedientes.</span>
+            <span>El administrador gestiona dispositivos sin poder descifrar registros de expresantes.</span>
           </div>
           <div className="auth__feature">
             <span className="auth__feature-icon"><FileCheck2 size={15} /></span>
-            <span>Documentos clínicos firmados con ECDSA P-256 e integridad SHA-256.</span>
+            <span>Documentos de acompañamiento firmados con ECDSA P-256 e integridad SHA-256.</span>
           </div>
         </div>
       </aside>
@@ -197,7 +197,7 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
               Explorar demostración interactiva
             </h2>
             <p style={{ fontSize: '0.84rem', color: '#4B4454', marginTop: '4px', marginBottom: '14px' }}>
-              Consulta los 4 expedientes ficticios, sesiones, anotaciones, biblioteca, herramientas TCC y firma documental dentro de tu navegador.
+              Explora los 4 registros ficticios de expresantes, encuentros, anotaciones, biblioteca, herramientas expresivas y firma documental dentro de tu navegador.
             </p>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
               <button
@@ -228,7 +228,7 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
                 Separación de privilegios y generación de claves
               </h2>
               <p className="text-sm muted" style={{ marginTop: '6px', marginBottom: '16px' }}>
-                El administrador gestiona cuentas y dispositivos sin claves clínicas. El doctor recibe su par asimétrico propio protegido por contraseña.
+                El administrador gestiona cuentas y dispositivos sin llaves de acceso a los procesos. El profesional recibe su par asimétrico propio protegido por contraseña.
               </p>
 
               {error && <Alert variant="danger" className="mb-3">{error}</Alert>}
@@ -236,7 +236,7 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
               <form onSubmit={handleBootstrap} style={{ display: 'grid', gap: '16px', marginTop: '12px' }}>
                 <div className="grid-2">
                   <div className="surface-sunken" style={{ display: 'grid', gap: '10px' }}>
-                    <span className="eyebrow">1. Administrador (Sin acceso clínico)</span>
+                    <span className="eyebrow">1. Administrador (Sin acceso a registros)</span>
                     <div>
                       <label className="field-label">Usuario administrador *</label>
                       <input required className="input" value={adminUser} onChange={(e) => setAdminUser(e.target.value)} />
@@ -252,27 +252,27 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
                   </div>
 
                   <div className="surface-sunken" style={{ display: 'grid', gap: '10px' }}>
-                    <span className="eyebrow">2. Primer Doctor (Propietario clínico)</span>
+                    <span className="eyebrow">2. Profesional Acompañante</span>
                     <div>
-                      <label className="field-label">Usuario doctor *</label>
-                      <input required className="input" placeholder="Ej. dra.martinez" value={docUser} onChange={(e) => setDocUser(e.target.value)} />
+                      <label className="field-label">Usuario profesional *</label>
+                      <input required className="input" placeholder="Ej. fer.psicoexp" value={docUser} onChange={(e) => setDocUser(e.target.value)} />
                     </div>
                     <div>
                       <label className="field-label">Nombre profesional *</label>
-                      <input required className="input" placeholder="Ej. Dra. Laura Martínez" value={docName} onChange={(e) => setDocName(e.target.value)} />
+                      <input required className="input" placeholder="Ej. Fernanda ..." value={docName} onChange={(e) => setDocName(e.target.value)} />
                     </div>
                     <div className="form-grid">
                       <div>
-                        <label className="field-label">Cédula *</label>
-                        <input required className="input" placeholder="8492014" value={docLicense} onChange={(e) => setDocLicense(e.target.value)} />
+                        <label className="field-label">Identificación / Cédula</label>
+                        <input required className="input" placeholder="Opcional / Folio" value={docLicense} onChange={(e) => setDocLicense(e.target.value)} />
                       </div>
                       <div>
-                        <label className="field-label">Especialidad *</label>
+                        <label className="field-label">Enfoque *</label>
                         <input required className="input" value={docSpecialty} onChange={(e) => setDocSpecialty(e.target.value)} />
                       </div>
                     </div>
                     <div>
-                      <label className="field-label">Contraseña clínica (mín. 8) *</label>
+                      <label className="field-label">Contraseña personal (mín. 8) *</label>
                       <input required type="password" className="input" value={docPass} onChange={(e) => setDocPass(e.target.value)} />
                     </div>
                   </div>
@@ -280,7 +280,7 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
 
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.84rem' }}>
                   <input type="checkbox" checked={migrateDemo} onChange={(e) => setMigrateDemo(e.target.checked)} />
-                  Cifrar y migrar los 4 expedientes de ejemplo hacia la bóveda del primer doctor
+                  Cifrar y migrar los 4 registros de expresantes de ejemplo hacia la bóveda inicial
                 </label>
 
                 <button type="submit" className="btn btn--primary btn--lg" disabled={busy}>
@@ -340,7 +340,7 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
                       className="input"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="Usuario de administrador o doctor"
+                      placeholder="Usuario de administrador o acompañante"
                     />
                   </div>
                   <div>

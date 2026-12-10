@@ -111,14 +111,14 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
     <div>
       <div className="page-header">
         <div>
-          <span className="eyebrow">Directorio clínico cifrado</span>
-          <h1 className="page-header__title">Pacientes y expedientes</h1>
+          <span className="eyebrow">Directorio local cifrado</span>
+          <h1 className="page-header__title">Expresantes y registros</h1>
           <p className="page-lead" style={{ marginTop: '4px' }}>
-            Cada expediente se cifra con una llave AES-256-GCM independiente y un código clínico único.
+            Cada registro de expresante se cifra con una llave AES-256-GCM independiente y un código único.
           </p>
         </div>
         <button type="button" className="btn btn--primary" onClick={openCreate}>
-          <UserPlus size={16} /> Nuevo paciente
+          <UserPlus size={16} /> Nuevo expresante
         </button>
       </div>
 
@@ -167,10 +167,10 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
       {filtered.length === 0 ? (
         <EmptyState
           title="Sin coincidencias"
-          description="No hay pacientes que coincidan con los filtros actuales. Limpia la búsqueda o crea un nuevo expediente."
+          description="No hay expresantes que coincidan con los filtros actuales. Limpia la búsqueda o crea un nuevo registro."
           action={
             <button type="button" className="btn btn--primary btn--sm" onClick={openCreate}>
-              <Plus size={15} /> Crear paciente
+              <Plus size={15} /> Crear expresante
             </button>
           }
         />
@@ -272,7 +272,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                     color: 'var(--accent-primary)',
                   }}
                 >
-                  Abrir expediente <ArrowRight size={14} />
+                  Abrir registro <ArrowRight size={14} />
                 </span>
               </div>
             </div>
@@ -287,10 +287,10 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
             <div className="modal-head">
               <div>
                 <span className="eyebrow">
-                  {editingPatient ? `Editando ${editingPatient.code}` : 'Nuevo expediente cifrado'}
+                  {editingPatient ? `Editando ${editingPatient.code}` : 'Nuevo registro cifrado'}
                 </span>
                 <h2 className="font-serif" style={{ fontSize: '1.5rem', marginTop: '2px' }}>
-                  {editingPatient ? 'Actualizar datos del paciente' : 'Registrar nuevo paciente'}
+                  {editingPatient ? 'Actualizar datos del expresante' : 'Registrar nuevo expresante'}
                 </h2>
               </div>
             </div>
@@ -382,12 +382,12 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
               </div>
 
               <div>
-                <label className="field-label">Etiquetas clínicas (separadas por coma)</label>
+                <label className="field-label">Etiquetas del proceso (separadas por coma)</label>
                 <input
                   className="input"
                   value={tagsInput}
                   onChange={(e) => setTagsInput(e.target.value)}
-                  placeholder="Ej. Ansiedad laboral, TCC, Sueño"
+                  placeholder="Ej. Expresión emocional, Descanso, Propósitos"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export const PatientsPage: React.FC<PatientsPageProps> = ({
                   Cancelar
                 </button>
                 <button type="submit" className="btn btn--primary">
-                  {editingPatient ? 'Guardar cambios' : 'Crear y abrir expediente'}
+                  {editingPatient ? 'Guardar cambios' : 'Crear y abrir registro'}
                 </button>
               </div>
             </form>
