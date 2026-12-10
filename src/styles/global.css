@@ -2068,6 +2068,9 @@ button.kpi:hover { box-shadow: var(--shadow-raised); transform: translateY(-1px)
 .auth__brand--video {
   padding: 0;
   background: #19181C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .auth__brand--video::before {
@@ -2076,8 +2079,9 @@ button.kpi:hover { box-shadow: var(--shadow-raised); transform: translateY(-1px)
 
 .auth__video {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-height: 100dvh;
+  object-fit: contain;
   object-position: center;
   display: block;
 }
@@ -2161,7 +2165,7 @@ button.kpi:hover { box-shadow: var(--shadow-raised); transform: translateY(-1px)
 @media (max-width: 980px) {
   .auth { grid-template-columns: 1fr; }
   .auth__brand { padding: var(--space-8) var(--space-6); gap: var(--space-6); }
-  .auth__brand--video { padding: 0; height: 220px; }
+  .auth__brand--video { padding: 0; height: auto; }
   .auth__orb, .auth__features { display: none; }
   .auth__panel { padding: var(--space-6) var(--space-4) var(--space-12); }
 }
