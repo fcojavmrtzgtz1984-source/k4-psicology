@@ -116,8 +116,22 @@ export const ToolsPage: React.FC<ToolsPageProps> = ({
             Protocolos interactivos con propósito e instrucciones claras para aplicar en sesión y registrar directamente en el expediente.
           </p>
         </div>
-        <div style={{ width: '260px', maxWidth: '100%' }}>
-          <BrandAssetSlot assetKey="therapyHerramientasIlustracion" compact />
+        <div
+          style={{
+            width: '280px',
+            maxWidth: '100%',
+            height: '132px',
+            borderRadius: 'var(--radius-lg)',
+            overflow: 'hidden',
+            border: '1px solid var(--border-subtle)',
+            boxShadow: 'var(--shadow-card)',
+            background: '#F9F8F3',
+          }}
+        >
+          <BrandAssetSlot
+            assetKey="therapyHerramientasIlustracion"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
         </div>
       </div>
 

@@ -149,7 +149,21 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
           </select>
         </div>
 
-        <BrandAssetSlot assetKey="atlasIlustracionPrincipal" />
+        <div
+          style={{
+            height: '180px',
+            borderRadius: 'var(--radius-lg)',
+            overflow: 'hidden',
+            border: '1px solid var(--border-subtle)',
+            boxShadow: 'var(--shadow-card)',
+            background: '#F9F8F3',
+          }}
+        >
+          <BrandAssetSlot
+            assetKey="atlasIlustracionPrincipal"
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
+        </div>
       </div>
 
       {filtered.length === 0 ? (
