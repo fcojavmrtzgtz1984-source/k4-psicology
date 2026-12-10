@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Copy,
-  FileCheck2,
   KeyRound,
   Lock,
   Play,
@@ -10,7 +9,6 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { UserRole } from '../domain/types';
-import { BRAND_ASSETS } from '../config/assets';
 import {
   authenticateUser,
   bootstrapPlatform,
@@ -143,45 +141,16 @@ export const AuthGatePage: React.FC<AuthGatePageProps> = ({
 
   return (
     <div className="auth">
-      {/* Columna de identidad */}
-      <aside className="auth__brand">
-        <div className="auth__logo-row">
-          <div className="sidebar__emblem">
-            <img src={BRAND_ASSETS.brandIsotipoPrincipal.src || './brand/isotipo-128.png'} alt="K4 Psychology" />
-          </div>
-          <div className="sidebar__brand-text">
-            <span className="sidebar__brand-name">K4 Psychology</span>
-            <span className="sidebar__brand-tag">K4 Code Studio · Local-First</span>
-          </div>
-        </div>
-
-        <div className="auth__orb" aria-hidden="true">
-          <img src={BRAND_ASSETS.brandIsotipoPrincipal.src || './brand/brand-isotipo-principal.png'} alt="" />
-        </div>
-
-        <div>
-          <h1 className="auth__claim">
-            Pedagogía Psicoexpresiva. <em>Corriente Humanista.</em>
-          </h1>
-          <p className="auth__sub">
-            Plataforma local-first para acompañar procesos personales, expresión humana y aprendizaje con cifrado individual por registro y separación estricta de privilegios.
-          </p>
-        </div>
-
-        <div className="auth__features">
-          <div className="auth__feature">
-            <span className="auth__feature-icon"><Lock size={15} /></span>
-            <span>Bóveda cifrada AES-256-GCM en IndexedDB y derivación Argon2id.</span>
-          </div>
-          <div className="auth__feature">
-            <span className="auth__feature-icon"><ShieldCheck size={15} /></span>
-            <span>El administrador gestiona dispositivos sin poder descifrar registros de expresantes.</span>
-          </div>
-          <div className="auth__feature">
-            <span className="auth__feature-icon"><FileCheck2 size={15} /></span>
-            <span>Documentos de acompañamiento firmados con ECDSA P-256 e integridad SHA-256.</span>
-          </div>
-        </div>
+      {/* Columna izquierda: video visual sin texto ni logotipo superpuesto */}
+      <aside className="auth__brand auth__brand--video" aria-label="Presentación visual K4 Psychology">
+        <video
+          src="./brand/auth-hero-video.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="auth__video"
+        />
       </aside>
 
       {/* Panel interactivo */}
